@@ -55,7 +55,7 @@ For RTX Spark and iPhone source builds, open a terminal in your ESPAxLUMI checko
 
 <a id="start-mac"></a>
 
-On Apple silicon, extract the [macOS candidate package](https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10-r2/OpenESPA-0.4.10-macos-arm64.tar.gz) and double-click `安装 ESPA.command`. Native hardware validation is pending for this build.
+On Apple silicon, extract the [macOS candidate package](https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10-r2/OpenESPA-0.4.10-macos-arm64.tar.gz) and open the extracted `OpenESPA` folder. Double-click the only `.command` file to install ESPA. Native hardware validation is pending for this build.
 
 </details>
 
