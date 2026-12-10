@@ -67,17 +67,28 @@ def long_path(path):
     return Path(absolute)
 
 
-def extract(archive, target, prefix=""):
+def extract(archive, target, prefix="", shell_payload=False):
     # Release bundles contain regular files and directories only, including on macOS.
-    with tarfile.open(archive, "r:gz") as tar:
-        for item in tar:
-            if not (item.isfile() or item.isdir()) or "\\" in item.name or ":" in item.name:
-                raise ValueError(f"Unexpected engine member: {item.name}")
-            if prefix:
-                if not item.name.startswith(prefix) or item.name == prefix:
-                    continue
-                item = item.replace(name=item.name[len(prefix):])
-            tar.extract(item, target, filter="data")
+    with archive.open("rb") as source:
+        if shell_payload:
+            for _ in range(128):
+                if source.readline(1024) == b"__OPENESPA_PAYLOAD__\n":
+                    break
+            else:
+                raise ValueError("Missing OpenESPA installer payload")
+        with tarfile.open(fileobj=source, mode="r|gz") as tar:
+            extract_members(tar, target, prefix)
+
+
+def extract_members(tar, target, prefix):
+    for item in tar:
+        if not (item.isfile() or item.isdir()) or "\\" in item.name or ":" in item.name:
+            raise ValueError(f"Unexpected engine member: {item.name}")
+        if prefix:
+            if not item.name.startswith(prefix) or item.name == prefix:
+                continue
+            item = item.replace(name=item.name[len(prefix):])
+        tar.extract(item, target, filter="data")
 
 
 @contextmanager
@@ -178,11 +189,22 @@ def provision(key):
         return home
     with tempfile.TemporaryDirectory(dir=parent) as temp:
         staging = Path(temp)
-        archive = staging / "engine.tar.gz"
-        download(entry, archive)
+        kind = entry.get("format")
         payload = staging / "payload"
-        prefix = f"OpenESPA/engine/{key}/" if entry.get("format") == "openespa-portable" else ""
-        extract(archive, payload, prefix)
+        if kind == "openespa-inno" and os.name == "nt":
+            # Inno accepts normal Win32 paths; the checkout itself can use extended-length paths.
+            with tempfile.TemporaryDirectory(prefix="espa-") as setup_dir:
+                install = Path(setup_dir) / "install"
+                archive = Path(setup_dir) / "setup.exe"
+                download(entry, archive)
+                subprocess.run([str(archive), "/ESPA_MODE=extract", "/CURRENTUSER", "/VERYSILENT",
+                                "/SUPPRESSMSGBOXES", "/NORESTART", "/NOICONS", "/DIR="+str(install)], check=True)
+                shutil.move(long_path(install / "engine" / key), payload)
+        else:
+            archive = staging / "engine.tar.gz"
+            download(entry, archive)
+            prefix = f"OpenESPA/engine/{key}/" if kind in {"openespa-portable", "openespa-run"} else ""
+            extract(archive, payload, prefix, shell_payload=kind == "openespa-run")
         if not engine_file(payload).is_file():
             raise ValueError("Engine entry point is missing")
         try:
@@ -249,6 +271,9 @@ def run(args):
                 env.setdefault("DAPA_NATIVE_PLAYWRIGHT_ENTRY", str(playwright))
         else:
             home = provision(key)
+            if (home / "dependencies.json").is_file():
+                import runpy
+                runpy.run_path(str(ROOT / "engine_dependencies.py"))["restore"](long_path(home))
             if get_health(args.companion_port, "companion"):
                 raise ValueError("Companion port is occupied. Use --existing-companion to attach explicitly.")
             children.append(subprocess.Popen([engine_file(home), "companion", "--port", str(args.companion_port)], cwd=home))

@@ -46,22 +46,16 @@ Click the preview to watch the 80-second demo. [More use cases on the project pa
 <tbody>
 <tr><td colspan="5">
 
-Open a terminal in your clone or unzip the [source ZIP](https://github.com/DAGroup-PKU/ESPAxLUMI/archive/refs/heads/main.zip) and open a terminal in the extracted folder.
+**Windows x64 and Linux x86-64** packages target NVIDIA SM120 GPUs with a CUDA 13-compatible driver. First launch downloads the matching dependencies. When ESPA opens, choose a local model in the chat model picker.
+
+For RTX Spark and iPhone source builds, open a terminal in your ESPAxLUMI checkout. [Source ZIP](https://github.com/DAGroup-PKU/ESPAxLUMI/archive/refs/heads/main.zip)
 
 <details name="quick-start-platform" open>
 <summary><strong>Mac</strong></summary>
 
 <a id="start-mac"></a>
 
-On an Apple silicon Mac that supports Xcode 26 or later, run this command from the repository root to build and open the standalone ESPA app.
-
-```bash
-bash apps/espa-apple/scripts/build-mac.sh --open
-```
-
-On first run, the launcher installs missing XcodeGen and CMake tools in your user cache. If Xcode is missing or too old, click **Get** or **Update** in the Mac App Store and leave the terminal open. The build continues after installation and prompts for any required Xcode setup. If you already have an Apple-signed Xcode archive, set `ESPA_XCODE_XIP` to its path before running the command.
-
-iPhone pairing requires the separate DAPA Pairing app. In ESPA, choose a local GGUF or MLX model and start a chat. To reopen the app, double-click `apps/espa-apple/dist/ESPA.app`. [Mac workbench and app connections](apps/espa-apple/README.en.md)
+On Apple silicon, extract the [macOS candidate package](https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10-r2/OpenESPA-0.4.10-macos-arm64.tar.gz) and double-click `安装 ESPA.command`. Native hardware validation is pending for this build.
 
 </details>
 
@@ -70,13 +64,11 @@ iPhone pairing requires the separate DAPA Pairing app. In ESPA, choose a local G
 
 <a id="start-linux"></a>
 
-On x86-64 Linux, install Node.js 24+, `flock`, [uv](https://docs.astral.sh/uv/), and the NVIDIA prerequisites (R580+ driver, CUDA 13 toolkit with `nvcc` on PATH, and GCC/G++). From the repository root, open ESPA.
+Download the [Linux x86-64 installer](https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10-r2/OpenESPA-0.4.10-r2-linux-x64.run), then run this command in your download directory. Use the same command to reopen ESPA.
 
 ```bash
-bash apps/companion/start.sh --espa
+bash OpenESPA-0.4.10-r2-linux-x64.run
 ```
-
-Keep the terminal open and use [ESPA](http://127.0.0.1:8770/). The launcher starts or reuses Companion. Open the [model manager](http://127.0.0.1:8770/manage-models) and load the model. Back in ESPA, refresh the model list and select the model for chat. [Linux guide](apps/espa/README.md#linux)
 
 </details>
 
@@ -85,13 +77,7 @@ Keep the terminal open and use [ESPA](http://127.0.0.1:8770/). The launcher star
 
 <a id="start-windows"></a>
 
-On x64 Windows 10 22H2 or Windows 11, install an NVIDIA driver with CUDA 13.0+ support. From the repository root, open ESPA in PowerShell. The launcher downloads a project-local Node.js 24 runtime if it cannot find Node.js 24 or newer.
-
-```powershell
-.\lumi-pa.cmd --espa
-```
-
-Keep PowerShell open and use [ESPA](http://127.0.0.1:8770/). The launcher starts or reuses Companion. Open the chat model picker to see supported weights as the background disk scan finds them. [Windows guide](apps/espa/README.md#windows-x86_64)
+Download and double-click the [Windows x64 installer](https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10-r2/OpenESPA-0.4.10-r2-windows-x64.exe). Leave **Open ESPA** selected at the end of setup. For later launches, choose **OpenESPA** from the Start menu.
 
 </details>
 

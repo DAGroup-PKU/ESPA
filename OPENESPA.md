@@ -1,13 +1,15 @@
 # OpenESPA
 
-ESPA 提供聊天、工具、模型选择和运行状态界面。每个平台的 LUMI 引擎在 `engine` 目录中。模型权重放在本机。
+从 [0.4.10-r2 Release](https://github.com/DAGroup-PKU/ESPA/releases/tag/0.4.10-r2) 下载对应平台的一个文件。
 
-## 运行
+| 平台 | 安装与启动 |
+| --- | --- |
+| Windows x64 | 双击 `OpenESPA-0.4.10-r2-windows-x64.exe`，安装结束时勾选 **Open ESPA**。以后从开始菜单打开。 |
+| Linux x86-64 | 在下载目录运行 `bash OpenESPA-0.4.10-r2-linux-x64.run`。以后运行同一条命令。 |
+| macOS Apple Silicon | 解压候选包，双击 `安装 ESPA.command`。此版本待真机验证。 |
 
-Windows 双击 `espa.cmd`，Linux 运行 `./espa`。启动器会启动本地引擎并打开 http://127.0.0.1:8770 。首次使用轻量源码需要 Python 3.12+。启动器按 `engine/manifest.json` 下载对应平台包并核对 SHA-256。私有仓库成员可先用 GitHub CLI 执行 `gh auth login`，以便启动器读取 Release。使用完整离线包时直接运行包内启动器。
+Windows 和 Linux 版本适用 NVIDIA SM120 GPU 和支持 CUDA 13 的驱动。首次启动会下载并校验与编译版引擎匹配的依赖。工作台打开后，在对话框的模型菜单中选择本机权重。引擎、工具和聊天都从 ESPA 启动。
 
-在 ESPA 对话框的模型菜单中选择、转换和加载本地模型。使用 `--port` 可指定其他工作台端口，使用 `--companion-port` 可指定包内模型服务端口。
+## 从源码启动
 
-## 分发
-
-`SOURCE_REVISION` 记录导出版本。每个发行版的下载文件、平台范围和真机验证状态见 [Releases](https://github.com/DAGroup-PKU/ESPA/releases)。Windows 和 Linux 离线包如有多个 `.partNNN`，需按编号连接后再解压。Windows 安装程序与其同名的全部 `.bin` 文件需置于同一目录。macOS 候选包内含安装脚本。
+轻量检出需要 Python 3.12+。私有仓库成员可通过 GitHub CLI 执行 `gh auth login` 授权运行时下载。Windows 运行 `.\espa.cmd`，Linux 运行 `./espa`。启动器从同一 Release 安装引擎。需要完整离线包时，使用 [0.4.10](https://github.com/DAGroup-PKU/ESPA/releases/tag/0.4.10) 的 Windows 或 Linux 发行文件。
