@@ -12,8 +12,18 @@ if (-not (Test-Path -LiteralPath $Uv)) {
     try {
         $File = Join-Path $Work 'uv.zip'
         & curl.exe --fail --location --retry 3 --output $File 'https://github.com/astral-sh/uv/releases/download/0.13.6/uv-aarch64-pc-windows-msvc.zip'
-        if ($LASTEXITCODE -ne 0 -or (Get-FileHash -LiteralPath $File -Algorithm SHA256).Hash -ne 'c2426c0c8e28b53d8c440e47a18d96ad4db51e159866c0e81435b196d7f0081c') { throw 'uv download failed verification.' }
-        Expand-Archive -LiteralPath $File -DestinationPath (Join-Path $Work 'bin')
+        if ($LASTEXITCODE -ne 0) { throw 'uv download failed.' }
+        $Stream = [IO.File]::OpenRead($File)
+        $Hasher = [Security.Cryptography.SHA256]::Create()
+        try { $Digest = [BitConverter]::ToString($Hasher.ComputeHash($Stream)).Replace('-', '') }
+        finally { $Stream.Dispose(); $Hasher.Dispose() }
+        if ($Digest -ne 'c2426c0c8e28b53d8c440e47a18d96ad4db51e159866c0e81435b196d7f0081c') {
+            throw 'uv download failed verification.'
+        }
+        $Unpacked = Join-Path $Work 'bin'
+        [IO.Directory]::CreateDirectory($Unpacked) | Out-Null
+        & tar.exe -xf $File -C $Unpacked uv.exe
+        if ($LASTEXITCODE -ne 0) { throw 'uv extraction failed.' }
         $null = New-Item -Type Directory -Force (Split-Path -Parent $Uv)
         Copy-Item -LiteralPath (Join-Path $Work 'bin/uv.exe') -Destination $Uv -Force
     } finally {

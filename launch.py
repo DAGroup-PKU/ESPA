@@ -9,6 +9,7 @@ import platform
 import re
 import shutil
 import signal
+import socket
 import subprocess
 import sys
 import tarfile
@@ -67,9 +68,13 @@ def long_path(path):
     return Path(absolute)
 
 
-def extract(archive, target, prefix="", shell_payload=False):
+def extract(archive, target, prefix="", shell_payload=False, expected_sha256=None):
     # Release bundles contain regular files and directories only, including on macOS.
     with archive.open("rb") as source:
+        if expected_sha256 is not None:
+            if hashlib.file_digest(source, "sha256").hexdigest() != expected_sha256:
+                raise ValueError("Bundled engine checksum mismatch. Extract a fresh copy of the RTX Spark package.")
+            source.seek(0)
         if shell_payload:
             for _ in range(128):
                 if source.readline(1024) == b"__OPENESPA_PAYLOAD__\n":
@@ -207,6 +212,19 @@ def mac_app():
     return destination
 
 
+def extract_spark_bundle(archive, staging, payload, expected_sha256):
+    inner = staging / "native-engine.tar.gz"
+    with tarfile.open(archive, mode="r|gz") as bundle:
+        for item in bundle:
+            if item.name == "OpenESPA/engine/windows-arm64-cuda/engine.tar.gz" and item.isfile():
+                with bundle.extractfile(item) as src, inner.open("wb") as dst:
+                    shutil.copyfileobj(src, dst)
+                break
+        else:
+            raise ValueError("The RTX Spark package is missing its native engine.")
+    extract(inner, payload, expected_sha256=expected_sha256)
+
+
 def provision(key):
     parent = ROOT / "engine" / key
     if not manifest_platforms().get(key) and engine_file(parent).is_file():
@@ -214,14 +232,23 @@ def provision(key):
     entry = checked_manifest(key)
     parent = long_path(parent)
     parent.mkdir(parents=True, exist_ok=True)
-    home = parent / entry["sha256"]
+    engine_digest = entry.get("engine_sha256", entry["sha256"])
+    if not re.fullmatch("[0-9a-f]{64}", engine_digest):
+        raise ValueError("Invalid engine digest")
+    home = parent / engine_digest
     if engine_file(home).is_file():
         return home
     with tempfile.TemporaryDirectory(dir=parent) as temp:
         staging = Path(temp)
         kind = entry.get("format")
         payload = staging / "payload"
-        if kind == "openespa-inno" and os.name == "nt":
+        if kind == "embedded-spark-engine" and key == "windows-arm64-cuda":
+            extract(parent / "engine.tar.gz", payload, expected_sha256=engine_digest)
+        elif kind == "openespa-spark-bundle" and key == "windows-arm64-cuda":
+            archive = staging / "spark-package.tar.gz"
+            download(entry, archive)
+            extract_spark_bundle(archive, staging, payload, engine_digest)
+        elif kind == "openespa-inno" and os.name == "nt":
             # Inno accepts normal Win32 paths; the checkout itself can use extended-length paths.
             with tempfile.TemporaryDirectory(prefix="espa-") as setup_dir:
                 install = Path(setup_dir) / "install"
@@ -255,18 +282,44 @@ def await_service(child, port, profile):
     raise RuntimeError(f"{profile} startup timed out on port {port}")
 
 
+def available_port(port):
+    with socket.socket() as probe:
+        try:
+            probe.bind(("127.0.0.1", port))
+        except OSError:
+            return False
+    return True
+
+
+def spark_ports(launch_id):
+    # Reuse this installation even if another application has since released a lower port.
+    pairs = [(8770, 8011), *zip(range(8781, 8791), range(8021, 8031))]
+    free = None
+    for web, companion in pairs:
+        if not available_port(web):
+            if get_health(web, "espa", launch_id(companion)):
+                return web, companion
+        elif free is None and available_port(companion):
+            free = (web, companion)
+    if free is None:
+        raise ValueError("No free default ESPA ports. Specify --port and --companion-port.")
+    return free
+
+
 def run(args):
     if sys.platform == "darwin":
         if args.existing_companion:
             raise ValueError("Select a managed endpoint in the native macOS app")
         return subprocess.call(["open", "-W", mac_app()])
     default_port = args.port is None
+    default_companion = args.companion_port is None
+    if default_companion:
+        args.companion_port = 8011
     args.port = 8770 if default_port else args.port
     if not 0 < args.port < 65536 or not 0 < args.companion_port < 65536 or args.port == args.companion_port:
         raise ValueError("Choose distinct valid local ports")
     env = os.environ.copy()
     env.pop("LUMI_API_PORT", None)
-    env.update(LUMI_ESPA_PORT=str(args.port), LUMI_ESPA_COMPANION_PORT=str(args.companion_port))
     if not env.get("LUMI_ESPA_DATA"):
         data = Path(env.get("LOCALAPPDATA") or env.get("XDG_DATA_HOME") or Path.home() / ".local/share")
         env["LUMI_ESPA_DATA"] = str(data / "OpenESPA/workspace")
@@ -275,9 +328,16 @@ def run(args):
     pinned = manifest_platforms().get(key)
     attach = args.existing_companion
     mode = "existing" if attach else ((pinned or {}).get("sha256") or "bundled")
-    identity = hashlib.sha256(f"{ROOT}|{revision}|{env['LUMI_ESPA_DATA']}|{args.companion_port}|{mode}".encode()).hexdigest()
-    env["LUMI_PA_LAUNCH_ID"] = "openespa-" + identity
-    if default_port and get_health(args.port, "espa") and not get_health(args.port, "espa", env["LUMI_PA_LAUNCH_ID"]):
+    def launch_id(companion):
+        identity = f"{ROOT}|{revision}|{env['LUMI_ESPA_DATA']}|{companion}|{mode}"
+        return "openespa-" + hashlib.sha256(identity.encode()).hexdigest()
+
+    spark_defaults = key == "windows-arm64-cuda" and default_port and default_companion and not attach
+    if spark_defaults:
+        args.port, args.companion_port = spark_ports(launch_id)
+    env.update(LUMI_PA_LAUNCH_ID=launch_id(args.companion_port), LUMI_ESPA_PORT=str(args.port),
+               LUMI_ESPA_COMPANION_PORT=str(args.companion_port))
+    if default_port and not spark_defaults and get_health(args.port, "espa") and not get_health(args.port, "espa", env["LUMI_PA_LAUNCH_ID"]):
         args.port = 8781
         env["LUMI_ESPA_PORT"] = str(args.port)
     if get_health(args.port, "espa", env["LUMI_PA_LAUNCH_ID"]):
@@ -303,7 +363,7 @@ def run(args):
             home = provision(key)
             if key == "windows-arm64-cuda":
                 import runpy
-                spark_env, spark_node = runpy.run_path(str(ROOT / "spark_runtime.py"))["restore"](home)
+                spark_env, spark_node = runpy.run_path(str(ROOT / "spark_runtime.py"))["restore"](home, filesystem_path=long_path)
                 spark_env.update({k: env[k] for k in ("LUMI_PA_LAUNCH_ID", "LUMI_ESPA_PORT", "LUMI_ESPA_COMPANION_PORT", "LUMI_ESPA_DATA")})
                 env = spark_env
             if (home / "dependencies.json").is_file():
@@ -357,7 +417,7 @@ if __name__ == "__main__":
     mode.add_argument("--existing-companion", action="store_true", help="use an already running local model manager")
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--port", type=int)
-    parser.add_argument("--companion-port", type=int, default=8011)
+    parser.add_argument("--companion-port", type=int)
     parser.add_argument("--espa", action="store_true", help=argparse.SUPPRESS)
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     try:

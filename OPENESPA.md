@@ -5,6 +5,7 @@
 | 平台 | 安装与启动 |
 | --- | --- |
 | Windows x64 | 双击 `OpenESPA-0.4.10-r2-windows-x64.exe`，安装结束时勾选 **Open ESPA**。以后从开始菜单打开。 |
+| RTX Spark · Windows ARM64 | 下载[独立包](https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10-r2/LUMI-0.4.10-r2-rtx-spark-windows-arm64.tar.gz)，完整解压，在 OpenESPA 文件夹内双击 `espa.cmd`。首次启动会安装依赖并打开网页。 |
 | Linux x86-64 | 在下载目录运行 `bash OpenESPA-0.4.10-r2-linux-x64.run`。以后运行同一条命令。 |
 | macOS Apple Silicon | 解压候选包，双击 `安装 ESPA.command`。此版本待真机验证。 |
 

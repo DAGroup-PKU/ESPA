@@ -40,8 +40,17 @@ def fetch(cache, item):
     if target.is_file() and digest(target, algorithm) == expected:
         return target
     print('Downloading', name, flush=True)
-    with tempfile.TemporaryDirectory(dir=target.parent) as temporary:
+    with tempfile.TemporaryDirectory(dir=cache) as temporary:
         partial = Path(temporary) / name
+        if item.get('name') == 'torch' and algorithm == 'sha256':
+            # The ARM64 PyTorch wheel exceeds 1.7 GiB. Some NVIDIA mirrors limit individual connections.
+            try:
+                complete = _downloads['ranged_file'](item['url'], partial, expected)
+            except (OSError, ValueError):
+                complete = False
+            if complete:
+                os.replace(partial, target)
+                return target
         subprocess.run(['curl.exe', '--fail', '--silent', '--show-error', '--location', '--retry', '4',
                         '--retry-all-errors', '--connect-timeout', '30', '--output', str(partial), item['url']], check=True)
         if digest(partial, algorithm) != expected:
@@ -119,12 +128,12 @@ def environment(root):
     return env
 
 
-def restore(home):
+def restore(home, *, filesystem_path=Path):
     home = Path(home)
     raw = (home/'spark-dependencies.json').read_bytes()
     lock = json.loads(raw); stamp = hashlib.sha256(raw).hexdigest()
     base = Path(os.environ.get('OPENESPA_SPARK_HOME') or Path(os.environ['LOCALAPPDATA'])/'OpenESPA/Spark')
-    cache = Path(os.environ.get('OPENESPA_DOWNLOAD_CACHE') or base/'downloads')
+    cache = filesystem_path(Path(os.environ.get('OPENESPA_DOWNLOAD_CACHE') or base/'downloads'))
     shared = base/'runtime'/stamp[:16]; tools = shared/'tools'; uv = base/'uv/uv.exe'
     venv = home/'python'; python = venv/'Scripts/python.exe'
     with _downloads['exclusive'](base/'.provision.lock'):
@@ -134,11 +143,11 @@ def restore(home):
             with ThreadPoolExecutor(4) as pool:
                 paths=list(pool.map(lambda a: fetch(cache,a),archives))
             for item, archive in zip(archives,paths):
-                unpack(archive,tools/item['kind'],item)
+                unpack(archive,filesystem_path(tools/item['kind']),item)
             done.touch()
         sdk_ready=shared/'sdk-layout.complete'
         if not sdk_ready.is_file():
-            prepare_sdk(tools/'winsdk')
+            prepare_sdk(filesystem_path(tools/'winsdk'))
             sdk_ready.touch()
         env=environment(tools)
         env['UV_CACHE_DIR']=str(base/'uv-cache');env['UV_PYTHON_INSTALL_DIR']=str(base/'interpreters')

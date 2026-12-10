@@ -12,12 +12,13 @@
       ]
     },
     "windows-arm64-cuda": {
-      "format": "engine-tar-gz",
-      "sha256": "c7536186ac814e25774750167768f7c62b358e754ac68ff905b262d756e7e55e",
+      "format": "openespa-spark-bundle",
+      "sha256": "3189a06772275fee2a0cd73d2f1aaddb495802df726745bac9c1512c83a8b090",
+      "engine_sha256": "c7536186ac814e25774750167768f7c62b358e754ac68ff905b262d756e7e55e",
       "parts": [
         {
           "url": "https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10-r2/LUMI-0.4.10-r2-rtx-spark-windows-arm64.tar.gz",
-          "sha256": "c7536186ac814e25774750167768f7c62b358e754ac68ff905b262d756e7e55e"
+          "sha256": "3189a06772275fee2a0cd73d2f1aaddb495802df726745bac9c1512c83a8b090"
         }
       ]
     },

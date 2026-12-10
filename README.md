@@ -48,7 +48,9 @@ Click the preview to watch the 80-second demo. [More use cases on the project pa
 
 **Windows x64 and Linux x86-64** packages target NVIDIA SM120 GPUs with a CUDA 13-compatible driver. First launch downloads the matching dependencies. When ESPA opens, choose a local model in the chat model picker.
 
-For the RTX Spark launcher or the iPhone frontend, extract the [ESPA source ZIP](https://github.com/DAGroup-PKU/ESPA/archive/refs/heads/main.zip) or clone this repository. While repository access is restricted, sign in with Git Credential Manager or the GitHub CLI before launching.
+**RTX Spark (Windows ARM64)** users can download the [standalone ESPA package](https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10-r2/LUMI-0.4.10-r2-rtx-spark-windows-arm64.tar.gz). The archive includes the workspace, launcher, and native LUMI engine.
+
+For the iPhone frontend, extract the [ESPA source ZIP](https://github.com/DAGroup-PKU/ESPA/archive/refs/heads/main.zip) or clone this repository. While repository access is restricted, sign in with Git Credential Manager or the GitHub CLI before launching.
 
 <details name="quick-start-platform" open>
 <summary><strong>Mac</strong></summary>
@@ -86,13 +88,13 @@ Download and double-click the [Windows x64 installer](https://github.com/DAGroup
 
 <a id="start-rtx-spark"></a>
 
-On an NVIDIA RTX Spark running Windows 11 ARM64, install an NVIDIA driver with CUDA 13.4 or newer. From the extracted ESPA folder, double-click **espa.cmd** or run this PowerShell command.
+Download the [RTX Spark package](https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10-r2/LUMI-0.4.10-r2-rtx-spark-windows-arm64.tar.gz) on a Windows 11 ARM64 system with a CUDA 13.4-compatible NVIDIA driver.
 
-```powershell
-.\espa.cmd
-```
+1. Extract the entire archive to a writable folder on a local drive.
+2. Open the extracted **OpenESPA** folder and double-click **espa.cmd**.
+3. Keep the console open. ESPA verifies the included engine, installs its dependencies, and opens the workspace in your browser.
 
-On first launch, ESPA downloads the [native ARM64 LUMI engine](https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10-r2/LUMI-0.4.10-r2-rtx-spark-windows-arm64.tar.gz), verifies its SHA-256, and installs the matching Python, PyTorch, CUDA tools, and browser dependencies from their publishers. Allow about 2.4 GiB of dependency downloads plus disk space for extraction. ESPA then opens in your browser. Keep the console open while you work and use the same command to reopen the workspace.
+Allow about 2.4 GiB of dependency downloads on first use. Start ESPA again with the same launcher. All workspace and engine files are in the archive. Git, a separate source checkout, and a preinstalled Python environment are unnecessary.
 
 Use the model picker to select a local FTW checkpoint. Tested text models include Qwen3.6-35B-A3B NVFP4, Qwen3.8 Flash Next IQ3_S, and DeepSeek V4.1 Flash 1017 IQ2_XXS. Model weights are downloaded separately. The Spark engine uses a 12 GiB unified-memory budget with a 2 GiB system reserve by default.
 
