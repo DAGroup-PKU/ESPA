@@ -91,17 +91,47 @@ def extract_members(tar, target, prefix):
         tar.extract(item, target, filter="data")
 
 
+def git_release_asset(tag, asset):
+    credentials = subprocess.run(
+        ["git", "-C", str(ROOT), "-c", "credential.interactive=false", "credential", "fill"],
+        input="protocol=https\nhost=github.com\npath=DAGroup-PKU/ESPA.git\n\n",
+        capture_output=True, text=True, timeout=30,
+        env={**os.environ, "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never"},
+    )
+    password = next((line.partition("=")[2] for line in credentials.stdout.splitlines()
+                     if line.startswith("password=")), None)
+    if credentials.returncode or not password:
+        raise ValueError("Sign in to GitHub with Git or gh to download this restricted release.")
+    def request(endpoint, accept):
+        url = "https://api.github.com/repos/DAGroup-PKU/ESPA/releases/" + endpoint
+        req = urllib.request.Request(url, headers={"Accept": accept, "User-Agent": "ESPA-launcher"})
+        req.add_unredirected_header("Authorization", "Bearer " + password)
+        return urllib.request.urlopen(req, timeout=90)
+    with request("tags/" + tag, "application/vnd.github+json") as metadata:
+        entries = json.load(metadata)["assets"]
+    entry = next((item for item in entries if item["name"] == asset), None)
+    if entry is None:
+        raise ValueError("The pinned engine asset is missing from the release.")
+    return request("assets/" + str(int(entry["id"])), "application/octet-stream")
+
+
 @contextmanager
 def release_stream(url):
     try:
         response = urllib.request.urlopen(url, timeout=90)
     except urllib.error.HTTPError as error:
         error.close()
-        if error.code not in {401, 403, 404} or not shutil.which("gh"):
+        if error.code not in {401, 403, 404}:
             raise
         tag, asset = url.rsplit("/", 2)[-2:]
         if not all(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", value) for value in (tag, asset)):
             raise ValueError("Invalid private release asset name")
+        if not shutil.which("gh"):
+            if not shutil.which("git"):
+                raise ValueError("Sign in with Git or gh to download this restricted release.") from error
+            with git_release_asset(tag, asset) as stream:
+                yield stream
+            return
         with subprocess.Popen(["gh", "release", "download", tag, "--repo", "DAGroup-PKU/ESPA",
                                "--pattern", asset, "--output", "-"], stdout=subprocess.PIPE) as proc:
             with proc.stdout as stream:
@@ -271,15 +301,23 @@ def run(args):
                 env.setdefault("DAPA_NATIVE_PLAYWRIGHT_ENTRY", str(playwright))
         else:
             home = provision(key)
+            if key == "windows-arm64-cuda":
+                import runpy
+                spark_env, spark_node = runpy.run_path(str(ROOT / "spark_runtime.py"))["restore"](home)
+                spark_env.update({k: env[k] for k in ("LUMI_PA_LAUNCH_ID", "LUMI_ESPA_PORT", "LUMI_ESPA_COMPANION_PORT", "LUMI_ESPA_DATA")})
+                env = spark_env
             if (home / "dependencies.json").is_file():
                 import runpy
                 runpy.run_path(str(ROOT / "engine_dependencies.py"))["restore"](long_path(home))
             if get_health(args.companion_port, "companion"):
                 raise ValueError("Companion port is occupied. Use --existing-companion to attach explicitly.")
-            children.append(subprocess.Popen([engine_file(home), "companion", "--port", str(args.companion_port)], cwd=home))
+            children.append(subprocess.Popen([engine_file(home), "companion", "--port", str(args.companion_port)], cwd=home, env=env if key == "windows-arm64-cuda" else None))
             await_service(children[-1], args.companion_port, "companion")
-            node = home / "bin" / ("node.exe" if os.name == "nt" else "node")
-            env["LUMI_PA_PYTHON"] = str(home / ("python/python.exe" if os.name == "nt" else "python/bin/python3"))
+            if key == "windows-arm64-cuda":
+                node = spark_node
+            else:
+                node = home / "bin" / ("node.exe" if os.name == "nt" else "node")
+                env["LUMI_PA_PYTHON"] = str(home / ("python/python.exe" if os.name == "nt" else "python/bin/python3"))
             entry = home / "playwright/index.mjs"
             if entry.is_file():
                 env["DAPA_NATIVE_PLAYWRIGHT_ENTRY"] = str(entry)

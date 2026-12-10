@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://dagroup-pku.github.io/ESPAxLUMI.github.io/"><img src="assets/readme-nav/project-page.svg" width="124" height="40" alt="Project Page"></a> &nbsp;
-  <a href="https://github.com/DAGroup-PKU/ESPAxLUMI"><img src="assets/readme-nav/github.svg" width="116" height="40" alt="GitHub"></a> &nbsp;
+  <a href="https://github.com/DAGroup-PKU/ESPA"><img src="assets/readme-nav/github.svg" width="116" height="40" alt="GitHub"></a> &nbsp;
   <img src="assets/readme-nav/arxiv.svg" width="100" height="40" alt="arXiv (coming soon)" title="Coming soon"> &nbsp;
   <img src="assets/readme-nav/hugging-face.svg" width="154" height="40" alt="Hugging Face (coming soon)" title="Coming soon">
 </p>
@@ -48,7 +48,7 @@ Click the preview to watch the 80-second demo. [More use cases on the project pa
 
 **Windows x64 and Linux x86-64** packages target NVIDIA SM120 GPUs with a CUDA 13-compatible driver. First launch downloads the matching dependencies. When ESPA opens, choose a local model in the chat model picker.
 
-For RTX Spark and iPhone source builds, open a terminal in your ESPAxLUMI checkout. [Source ZIP](https://github.com/DAGroup-PKU/ESPAxLUMI/archive/refs/heads/main.zip)
+For the RTX Spark launcher or the iPhone frontend, extract the [ESPA source ZIP](https://github.com/DAGroup-PKU/ESPA/archive/refs/heads/main.zip) or clone this repository. While repository access is restricted, sign in with Git Credential Manager or the GitHub CLI before launching.
 
 <details name="quick-start-platform" open>
 <summary><strong>Mac</strong></summary>
@@ -86,13 +86,15 @@ Download and double-click the [Windows x64 installer](https://github.com/DAGroup
 
 <a id="start-rtx-spark"></a>
 
-On RTX Spark with Windows 11 ARM64, install an NVIDIA driver with CUDA 13.4+ support. From the repository root, open ESPA in PowerShell. The launcher downloads a project-local ARM64 Node.js 24 runtime if needed.
+On an NVIDIA RTX Spark running Windows 11 ARM64, install an NVIDIA driver with CUDA 13.4 or newer. From the extracted ESPA folder, double-click **espa.cmd** or run this PowerShell command.
 
 ```powershell
-.\lumi-pa.cmd --espa
+.\espa.cmd
 ```
 
-Keep PowerShell open and use [ESPA](http://127.0.0.1:8770/). To load **Qwen3.8 Flash Next IQ3_S**, open the [model manager](http://127.0.0.1:8770/manage-models), download the checkpoint, then select **Prepare FTW** and **Load & use**. Return to ESPA to chat. [RTX Spark guide](scripts/rtx_spark/README.md)
+On first launch, ESPA downloads the [native ARM64 LUMI engine](https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10-r2/LUMI-0.4.10-r2-rtx-spark-windows-arm64.tar.gz), verifies its SHA-256, and installs the matching Python, PyTorch, CUDA tools, and browser dependencies from their publishers. Allow about 2.4 GiB of dependency downloads plus disk space for extraction. ESPA then opens in your browser. Keep the console open while you work and use the same command to reopen the workspace.
+
+Use the model picker to select a local FTW checkpoint. Tested text models include Qwen3.6-35B-A3B NVFP4, Qwen3.8 Flash Next IQ3_S, and DeepSeek V4.1 Flash 1017 IQ2_XXS. Model weights are downloaded separately. The Spark engine uses a 12 GiB unified-memory budget with a 2 GiB system reserve by default.
 
 </details>
 
@@ -193,7 +195,7 @@ A ✓ marks a device that can run the model locally at that precision. Devices a
 <tr>
   <td rowspan="3" nowrap><img src="assets/model-icons/deepseek.svg" width="20" height="20" alt="">&nbsp;<strong title="DeepSeek-V4.1-Flash-1017">DeepSeek&#8209;V4.1&#8209;Flash&#8209;1017</strong></td>
   <td nowrap><a href="https://huggingface.co/ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF/tree/main" title="GSQ-RCO IQ2_XXS · 2.00 bpw">2.00&nbsp;bpw</a></td>
-  <td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td></td>
+  <td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td>
 </tr>
 <tr>
   <td nowrap><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/tree/main" title="Official MXFP4 experts / FP8 backbone">Official&nbsp;FP8</a></td>
@@ -292,7 +294,7 @@ A ✓ marks a device that can run the model locally at that precision. Devices a
 | MiniCPM-V 4.7 LES on iPhone | 12 GB unified | 18 GiB |
 
 - **DeepSeek.** For Flash-1017 at 2.00 bpw, download the five IQ2_XXS shards and the shared Engram file. For V4 Pro, the links point to the 0813 release. The published LUMI performance figures use the original V4 Pro checkpoint. [Flash conversion](docs/deepseek-v41-flash.md#gsq-rco-200-bpw-gguf) · [Pro measurement setup](docs/performance-5090-laptop-pro-20261107.md)
-- **Qwen3.8.** PA downloads both IQ3_S shards and the matching tokenizer and configuration. For a manual download, get the [tokenizer and configuration](https://huggingface.co/Qwen/Qwen3.8-Flash-Next/tree/main) as well. [RTX Spark setup](scripts/rtx_spark/README.md#qwen38-flash-next-iq3_s-assets)
+- **Qwen3.8.** PA downloads both IQ3_S shards and the matching tokenizer and configuration. For a manual download, get the [tokenizer and configuration](https://huggingface.co/Qwen/Qwen3.8-Flash-Next/tree/main) as well. [RTX Spark setup](#start-rtx-spark)
 - **MiniCPM.** Download the complete LES folder with the main GGUF, projector, expert manifest, and 40 expert shards. The iPhone app verifies and loads this package directly. [MiniCPM setup](apps/iphone/docs/MiniCPM-LES.md)
 - **Runner details.** On Linux, GLM-5.3-Flash NVFP4 and Qwen3.6 NVFP4 use the beta deployment optimizer. For GLM-5.3-Flash mixed Q2 on Mac, the public download uses the same expert types as the locally quantized benchmark with different calibration. [Linux validation](docs/generic-normalization-progress.md) · [Mac GLM Flash benchmark](https://github.com/SemiCed/LUMI-on-Mac/blob/feat/glm-5.3-q2/experiments/glm-5.3-flash/README.md) · [LFM on iPhone](apps/iphone/docs/LargeModels.md) · [Other engine-supported models](docs/models.md)
 
