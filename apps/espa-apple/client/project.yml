@@ -1,0 +1,377 @@
+# XcodeGen spec — regenerate the .xcodeproj with `xcodegen generate`.
+# The project is not committed; the packages + this spec are the source of truth. Signing.xcconfig is
+# local-only and supplies signing credentials, not project identity.
+#
+# Run the engine unit tests (they can't build under plain `swift test` — the MLX package's HF macros
+# need xcodebuild -skipMacroValidation):
+#   xcodegen generate
+#   xcodebuild -skipMacroValidation -scheme EngineTests -destination 'platform=macOS,arch=arm64' test
+name: DAPA
+options:
+  bundleIdPrefix: app.dapa
+  deploymentTarget:
+    iOS: "17.0"
+    macOS: "14.0"
+  createIntermediateGroups: true
+  minimumXcodeGenVersion: "2.42.0"
+
+configFiles:
+  Debug: Signing.xcconfig
+  Release: Signing.xcconfig
+
+packages:
+  DAPACore: { path: Packages/DAPACore }
+  AppUI: { path: Packages/AppUI }
+  AppRuntime: { path: Packages/AppRuntime }
+  LLMCore: { path: Packages/LLMCore }
+  AgentContracts: { path: Packages/AgentContracts }
+  AgentRuntime: { path: Packages/AgentRuntime }
+  AgentSandboxAPI: { path: Packages/AgentSandboxAPI }
+  LLMEngineMLX: { path: Packages/LLMEngineMLX }
+  LLMEngineLlama: { path: Packages/LLMEngineLlama }
+  LLMEngineApple: { path: Packages/LLMEngineApple }
+  MobileLLMUI: { path: Packages/MobileLLMUI }
+
+targets:
+  mobileLLM:
+    type: application
+    supportedDestinations: [iOS, macOS]
+    postBuildScripts:
+      - name: Embed Qwen3.6 iPhone FTW pager
+        script: '/bin/bash "$SRCROOT/../scripts/embed-qwen36-ftw.sh"'
+        basedOnDependencyAnalysis: false
+    sources:
+      - App
+      - path: ../server/source/apps/web/src/terminal-assets
+        type: folder
+        buildPhase: resources
+        destinationFilters: [macOS]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # iOS demo uses Personal Team signing without restricted entitlements.
+        # macOS keeps its separate App Sandbox configuration.
+        "CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]": App/mobileLLM.entitlements
+        "CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]": App/mobileLLM.entitlements
+        DAPA_MAC_ENTITLEMENTS: App/mobileLLM-macOS.entitlements
+        DAPA_MAC_APP_SANDBOX: YES
+        DAPA_MAC_DISTRIBUTION: lightweight
+        DAPA_MAC_AUTOMATION_USAGE: ""
+        "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]": "$(DAPA_MAC_ENTITLEMENTS)"
+        "ENABLE_APP_SANDBOX[sdk=macosx*]": "$(DAPA_MAC_APP_SANDBOX)"
+        "INFOPLIST_KEY_DAPA_DISTRIBUTION[sdk=macosx*]": "$(DAPA_MAC_DISTRIBUTION)"
+        "INFOPLIST_KEY_NSAppleEventsUsageDescription[sdk=macosx*]": "$(DAPA_MAC_AUTOMATION_USAGE)"
+        # Canonical app identity. Keep this in the generated project's source of truth so local signing
+        # files cannot silently substitute a different identifier.
+        PRODUCT_BUNDLE_IDENTIFIER: app.dapa.personal
+        PRODUCT_NAME: DAPA
+        "PRODUCT_NAME[sdk=macosx*]": ESPA
+        PRODUCT_MODULE_NAME: mobileLLM
+        EXECUTABLE_NAME: mobileLLM
+        SWIFT_VERSION: "6.0"
+        # The executable lives at the app root on iOS but under Contents/MacOS on macOS. Keep both
+        # runpaths so package frameworks embedded in the platform-standard Frameworks directory resolve
+        # when the built Mac app is launched outside Xcode as well as when the iPhone app launches.
+        LD_RUNPATH_SEARCH_PATHS:
+          - "$(inherited)"
+          - "@executable_path/Frameworks"
+          - "@executable_path/../Frameworks"
+        MARKETING_VERSION: "0.4.10"
+        CURRENT_PROJECT_VERSION: "93"
+        "CURRENT_PROJECT_VERSION[sdk=macosx*]": "115"
+        # App Store submission: declares no non-exempt encryption, so it skips the export-compliance prompt.
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        INFOPLIST_KEY_CFBundleDisplayName: ESPA
+        INFOPLIST_KEY_CFBundleName: ESPA
+        INFOPLIST_KEY_LSApplicationCategoryType: "public.app-category.productivity"
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        "INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphone*]": YES
+        # Support all four orientations so the universal iOS target remains compatible with iPad
+        # Split View / Slide Over and passes App Store orientation validation without requiring full screen.
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        "INFOPLIST_KEY_UISupportedInterfaceOrientations~ipad": "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        # Usage strings for the chat workstream's dictation feature (Speech + microphone).
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "ESPA uses the microphone so you can dictate messages."
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "ESPA uses speech recognition to turn your dictation into text."
+        INFOPLIST_KEY_NSCameraUsageDescription: "ESPA uses the camera to scan Mac pairing invitations and capture photos for chat."
+        # Tool-suite usage strings (chat Tools menu / Settings → Choose tools). Access is requested when you select
+        # the tool — never at launch or merely from the master switch. Plain one-liners naming what it can do.
+        INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription: "Calendar access lets you save event drafts and use enabled calendar tools."
+        INFOPLIST_KEY_NSCalendarsWriteOnlyAccessUsageDescription: "Calendar access lets you add an event after reviewing and saving your draft."
+        INFOPLIST_KEY_NSRemindersFullAccessUsageDescription: "ESPA lets the model create reminders while answering you, and only if you select the reminders tool."
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "ESPA lets the model use your approximate location while answering you, and only if you select the location tool."
+        # iOS 26 continued processing (spec §19.2) lives in App/Info.plist: Xcode's generated-plist
+        # path does not emit UIBackgroundModes/BGTaskSchedulerPermittedIdentifiers from build
+        # settings, so the two keys ride a real plist that GENERATE_INFOPLIST_FILE merges.
+        INFOPLIST_FILE: App/Info.plist
+    dependencies:
+      - package: MobileLLMUI
+      - package: DAPACore
+      - package: LLMEngineMLX
+        product: LLMEngineMLX
+      - package: LLMEngineLlama
+        product: LLMEngineLlama
+      # Apple's system model (FoundationModels). The framework is iOS 26 / macOS 26 and weak-links, so
+      # this builds and runs on the app's lower deployment targets — the engine just reports the system
+      # model as unavailable there.
+      - package: LLMEngineApple
+        product: LLMEngineApple
+      - package: AppRuntime
+      - package: AgentRuntime
+        product: AgentRuntime
+      - package: AgentContracts
+        product: AgentContracts
+      - package: AppUI
+
+  # UI regression tests (iOS simulator): the keyboard/composer geometry that burned four blind fixes —
+  # asserted with XCUITest instead of eyeballs. Run:
+  #   xcodebuild -skipMacroValidation -scheme UITests -destination 'platform=iOS Simulator,name=iPhone 16 Pro' test
+  mobileLLMUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - UITests
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        # Test runners keep distinct generic identifiers; the app's canonical bundle identifier is
+        # intentionally versioned through `options.bundleIdPrefix` above.
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.mobileLLMUITests
+        SWIFT_VERSION: "6.0"
+    dependencies:
+      - target: mobileLLM
+
+  ESPAControl:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: ESPAControl
+        excludes: [Info.plist]
+      - path: Packages/MobileLLMUI/Sources/MobileLLMUI/PhoneControl/PhoneControlMailbox.swift
+    settings:
+      base:
+        INFOPLIST_FILE: ESPAControl/Info.plist
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: app.dapa.personal.ictrl
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+    dependencies:
+      - target: mobileLLM
+
+  # Signed, serial, physical-iPhone production-path coverage. Kept in its own source tree so the old
+  # simulator keyboard suite and its seeded fixture can never join a clean-install device run.
+  mobileLLMDeviceE2ETests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - DeviceUITests
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.mobileLLMDeviceE2ETests
+        SWIFT_VERSION: "6.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        SUPPORTED_PLATFORMS: "iphoneos iphonesimulator"
+    preBuildScripts:
+      - name: Embed OpenAI test config
+        script: bash scripts/embed-openai-test-config.sh
+        basedOnDependencyAnalysis: false
+    dependencies:
+      - target: mobileLLM
+
+  # App adapters, lifecycle seams and opt-in live workflows use the same host on Mac or Simulator.
+  mobileLLMUnitTests:
+    type: bundle.unit-test
+    supportedDestinations: [iOS, macOS]
+    sources:
+      - AppUnitTests
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.mobileLLMUnitTests
+        SWIFT_VERSION: "6.0"
+        # Keep the app-unit entry point available both on Simulator and on the native Mac host.
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/DAPA.app/mobileLLM"
+        "TEST_HOST[sdk=macosx*]": "$(BUILT_PRODUCTS_DIR)/ESPA.app/Contents/MacOS/mobileLLM"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+    dependencies:
+      - target: mobileLLM
+      - package: AgentContracts
+      - package: AgentRuntime
+      - package: LLMCore
+      - package: AppRuntime
+      - package: MobileLLMUI
+
+  DAPAPairingManager:
+    type: application
+    platform: macOS
+    sources:
+      - PairingManager
+      - App/DAPA/HostMobileConnectionView.swift
+      - App/DAPA/WorkspaceInvitationView.swift
+      - path: ../server/host-runtime/mobile.py
+        buildPhase: resources
+    postBuildScripts:
+      - name: Bundle native Mac Bot host
+        script: '/bin/bash "$SRCROOT/../scripts/package-native-host.sh" "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"'
+        inputFiles:
+          - "$(SRCROOT)/../scripts/package-native-host.sh"
+          - "$(SRCROOT)/../scripts/package-native-app-bridge.py"
+          - "$(SRCROOT)/../scripts/launch-native-python.sh"
+          - "$(SRCROOT)/../server/mac-app-bridge/bridge.py"
+          - "$(SRCROOT)/../server/mac-app-bridge/apps.js"
+          - "$(SRCROOT)/../server/mac-app-bridge/desktop.py"
+          - "$(SRCROOT)/../server/mac-app-bridge/install.py"
+          - "$(SRCROOT)/../server/mac-app-bridge/permissions.py"
+          - "$(SRCROOT)/../server/mac-app-bridge/tencent_meeting.py"
+          - "$(SRCROOT)/../server/mac-app-bridge/desktop-helper-compatibility.json"
+          - "$(SRCROOT)/../server/mac-app-bridge/desktop_control.swift"
+          - "$(SRCROOT)/../server/mac-app-bridge/app_bridge.swift"
+          - "$(SRCROOT)/../server/mac-app-bridge/app-bridge.entitlements.plist"
+          - "$(SRCROOT)/../scripts/install-browser-runtime.py"
+          - "$(SRCROOT)/../server/native-host/install.py"
+          - "$(SRCROOT)/../server/native-host/host.mjs"
+          - "$(SRCROOT)/../server/native-host/workbench.mjs"
+          - "$(SRCROOT)/../server/native-host/resources.mjs"
+          - "$(SRCROOT)/../server/native-host/local-workspace.mjs"
+          - "$(SRCROOT)/../server/native-host/chromium-browser.mjs"
+          - "$(SRCROOT)/../server/native-host/public-web-search.mjs"
+          - "$(SRCROOT)/../server/native-host/daily-news.mjs"
+          - "$(SRCROOT)/../server/native-host/local-routines.mjs"
+          - "$(SRCROOT)/../server/native-host/phone-inference.mjs"
+          - "$(SRCROOT)/../server/native-host/vendor/croner.mjs"
+          - "$(SRCROOT)/../server/native-host/vendor/croner-LICENSE"
+          - "$(SRCROOT)/../server/native-host/workspace-data.mjs"
+          - "$(SRCROOT)/../server/mobile-gateway/gateway.mjs"
+          - "$(SRCROOT)/../server/mobile-gateway/store.mjs"
+          - "$(SRCROOT)/../server/mobile-gateway/pairing-page.mjs"
+        outputFiles:
+          - "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/NativeHostRuntime/node-v24.22.3-darwin-arm64.tar.gz"
+          - "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/NativeHostRuntime/cpython-3.13.18+20261110-aarch64-apple-darwin-install_only_stripped.tar.gz"
+          - "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/NativeHostRuntime/launch-python.sh"
+          - "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/NativeHostRuntime/mac-app-bridge/bridge.py"
+          - "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/NativeHostRuntime/mac-app-bridge/apps.js"
+          - "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/NativeHostRuntime/mac-app-bridge/desktop.py"
+          - "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/NativeHostRuntime/mac-app-bridge/install.py"
+          - "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/NativeHostRuntime/mac-app-bridge/permissions.py"
+          - "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/NativeHostRuntime/mac-app-bridge/tencent_meeting.py"
+          - "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/NativeHostRuntime/mac-app-bridge/desktop-helper-compatibility.json"
+          - "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/NativeHostRuntime/mac-app-bridge/DAPA Mac Control.app/Contents/MacOS/DAPAMacControl"
+          - "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/NativeHostRuntime/mac-app-bridge/DAPA App Bridge.app/Contents/MacOS/DAPAAppBridge"
+          - "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/NativeHostRuntime/native-host/install.py"
+          - "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/NativeHostRuntime/native-host/install-browser-runtime.py"
+          - "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/NativeHostRuntime/native-host/host.mjs"
+          - "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/NativeHostRuntime/native-host/workbench.mjs"
+          - "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/NativeHostRuntime/native-host/local-workspace.mjs"
+          - "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/NativeHostRuntime/native-host/chromium-browser.mjs"
+          - "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/NativeHostRuntime/native-host/public-web-search.mjs"
+          - "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/NativeHostRuntime/native-host/daily-news.mjs"
+          - "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/NativeHostRuntime/native-host/local-routines.mjs"
+          - "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/NativeHostRuntime/native-host/phone-inference.mjs"
+          - "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/NativeHostRuntime/native-host/vendor/croner.mjs"
+          - "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/NativeHostRuntime/native-host/vendor/croner-LICENSE"
+          - "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/NativeHostRuntime/native-host/workspace-data.mjs"
+          - "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/NativeHostRuntime/native-host/resources.mjs"
+          - "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/NativeHostRuntime/mobile-gateway/gateway.mjs"
+          - "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/NativeHostRuntime/mobile-gateway/store.mjs"
+          - "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/NativeHostRuntime/mobile-gateway/pairing-page.mjs"
+    settings:
+      base:
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: app.dapa.pairing-manager
+        PRODUCT_NAME: DAPA Pairing
+        PRODUCT_MODULE_NAME: DAPAPairingManager
+        INFOPLIST_KEY_CFBundleDisplayName: DAPA 手机配对
+        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "ESPA uses Bluetooth to connect this Mac to your paired iPhone without Wi-Fi."
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+        ENABLE_APP_SANDBOX: NO
+        ENABLE_HARDENED_RUNTIME: YES
+        MARKETING_VERSION: 1.0
+        CURRENT_PROJECT_VERSION: 36
+        SWIFT_VERSION: "6.0"
+    dependencies:
+      - package: DAPACore
+      - package: AppUI
+
+schemes:
+  ESPAControl:
+    build:
+      targets:
+        mobileLLM: [test]
+        ESPAControl: [test]
+    test:
+      targets: [ESPAControl]
+  DAPAPairingManager:
+    build:
+      targets:
+        DAPAPairingManager: all
+  DAPA:
+    build:
+      targets:
+        mobileLLM: all
+    test:
+      targets:
+        - package: DAPACore/DAPACoreTests
+        - package: MobileLLMUI/MobileLLMUITests
+  # The app scheme is declared explicitly because defining any scheme below turns off Xcode's implicit
+  # per-target scheme (otherwise `-scheme mobileLLM` disappears).
+  mobileLLM:
+    build:
+      targets:
+        mobileLLM: all
+  # Engine unit tests that the plain `swift test` loop can't build (the MLX package's HF load macros).
+  # `test.targets` references the local package test targets with xcodegen's `package:` form; `build`
+  # needs a real project target, so it builds the app (which links both engine packages).
+  # Prove: xcodebuild -skipMacroValidation -scheme EngineTests -destination 'platform=macOS,arch=arm64' test
+  EngineTests:
+    build:
+      targets:
+        mobileLLM: [test]
+    test:
+      targets:
+        - package: LLMEngineMLX/LLMEngineMLXTests
+        - package: LLMEngineLlama/LLMEngineLlamaTests
+        # LLMEngineApple's tests also run under plain `swift test` (they're pure + framework-free); they
+        # ride along here so one scheme covers every engine.
+        - package: LLMEngineApple/LLMEngineAppleTests
+  # The keyboard/composer geometry tests. Simulator-only (XCUITest drives real taps + the software
+  # keyboard); needs a small GGUF pre-seeded in the app container — see UITests/KeyboardUITests.swift.
+  UITests:
+    build:
+      targets:
+        mobileLLM: all
+    test:
+      testPlans:
+        - path: Verification/AgentHarness/TestPlans/SimulatorUI.xctestplan
+          defaultPlan: true
+  # Stable pull-request simulator gate. It intentionally selects only model-free tests; online
+  # service and physical-model scenarios have separate credentials/evidence requirements.
+  SimulatorCI:
+    build:
+      targets:
+        mobileLLM: all
+    test:
+      testPlans:
+        - path: Verification/AgentHarness/TestPlans/SimulatorCI.xctestplan
+          defaultPlan: true
+  # Online scenarios also run on Simulator. The full provisioning/local-weight matrix uses a phone,
+  # one worker, and ordered cases because provisioning intentionally creates the model artifacts.
+  DeviceE2E:
+    build:
+      targets:
+        mobileLLM: [test]
+    test:
+      config: Debug
+      testPlans:
+        - path: Verification/AgentHarness/TestPlans/DeviceE2E.xctestplan
+          defaultPlan: true
+  # App-module unit tests (Tool V2 adapters + lifecycle/continued-processing seams).
+  mobileLLMUnitTests:
+    build:
+      targets:
+        mobileLLM: [test]
+    test:
+      targets:
+        - mobileLLMUnitTests

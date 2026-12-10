@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: MIT
+// Opt-in full host distribution only: xcodebuild ... -xcconfig Configurations/DAPAHostMac.xcconfig
+// Never use this configuration for iOS or the lightweight sandboxed Mac package.
+// Only ESPA's application target consumes these settings. Do not override global
+// CODE_SIGN_ENTITLEMENTS: that incorrectly signs Swift package resource bundles.
+DAPA_MAC_ENTITLEMENTS = App/DAPAHostMac.entitlements
+DAPA_MAC_APP_SANDBOX = NO
+DAPA_MAC_DISTRIBUTION = host-preview
+DAPA_MAC_AUTOMATION_USAGE = ESPA can operate connected Mac apps when you request a task and grant permission.

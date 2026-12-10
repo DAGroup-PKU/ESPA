@@ -1,0 +1,13 @@
+:root{font:16px/1.5 Inter,system-ui,sans-serif;color:#282622;background:#faf9f6;color-scheme:light dark}
+*{box-sizing:border-box}body{margin:0;display:grid;grid-template-columns:minmax(185px,245px) minmax(0,1fr);min-height:100vh}
+aside{background:#f1eee8;border-right:1px solid #d9d4cb;padding:24px}aside header{display:grid;margin-bottom:30px}aside strong{font-size:1.65rem}small{color:#6c675f}
+main{padding:clamp(16px,4vw,50px);width:100%;max-width:1050px}main>header,.bar,nav{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap}main>header{justify-content:space-between}
+h1{font-size:1.7rem;margin:0}h2{font-size:1.05rem;margin:1.2rem 0 .5rem}nav{border-bottom:1px solid #ccc;padding:1rem 0}
+button,input,select,textarea{font:inherit;color:inherit}button,select,input:not([type=checkbox]),textarea,dialog{border:1px solid #bdb7af;border-radius:6px;background:#fff;padding:.4rem .65rem}
+button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button[aria-current=true],button[type=submit],#send{background:#642c39;color:#fff}
+#bots button,#archived button{display:block;width:100%;text-align:left;margin:.3rem 0}aside details{margin-top:1rem}#status:empty{display:none}#status{color:#83424c}
+textarea{display:block;width:100%;resize:vertical}label{display:block}#messages{margin:1rem 0;min-height:120px}article{margin:.7rem 0;white-space:pre-wrap;overflow-wrap:anywhere}article b{display:block;font-size:.8rem}
+mark{color:#a52a36;background:transparent;text-decoration:underline;font-weight:700}#sensitive{white-space:pre-wrap;overflow-wrap:anywhere}
+dialog{max-width:min(450px,95vw);width:100%}dialog label,.bar{margin:.6rem 0}dl{display:grid;grid-template-columns:max-content 1fr;gap:.5rem 1rem}dd{margin:0}
+@media(prefers-color-scheme:dark){:root{background:#221f20;color:#efece8}aside{background:#2e2a2a}button,select,input:not([type=checkbox]),textarea,dialog{background:#302d2d;border-color:#655e59}small{color:#beb5ad}mark,#status{color:#ffa5b1}}
+@media(max-width:680px){body{grid-template-columns:1fr}aside{padding:12px 16px;border-bottom:1px solid #ccc}aside header{margin:0}#bots button{width:auto;display:inline-block}}

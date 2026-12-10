@@ -1,0 +1,269 @@
+"""Start the local ESPA workspace using its pinned LUMI runtime."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import tarfile
+import tempfile
+import time
+import urllib.error
+import urllib.request
+import webbrowser
+
+ROOT = Path(__file__).resolve().parent
+PLATFORMS = {("Windows", "amd64"): "windows-x64-cuda", ("Linux", "x86_64"): "linux-x64-cuda",
+             ("Windows", "arm64"): "windows-arm64-cuda", ("Darwin", "arm64"): "macos-arm64-metal"}
+LOOPBACK = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
+def platform_key():
+    key = (platform.system(), platform.machine().lower())
+    if key not in PLATFORMS:
+        raise ValueError(f"No supported LUMI runtime for {key}")
+    return PLATFORMS[key]
+
+
+def get_health(port, profile, launch_id=None):
+    try:
+        with LOOPBACK.open(f"http://127.0.0.1:{port}/api/monitor/health", timeout=1) as r:
+            result = json.loads(r.read(32768))
+        return result.get("status") == "ok" and result.get("role") == "lumi-monitor" and result.get("pa_profile") == profile and (launch_id is None or result.get("launch_id") == launch_id)
+    except (ValueError, OSError):
+        return False
+
+
+def engine_file(home):
+    return home / "bin" / ("lumi-engine.exe" if os.name == "nt" else "lumi-engine")
+
+
+def manifest_platforms():
+    manifest = json.loads((ROOT / "engine/manifest.json").read_text(encoding="utf-8"))
+    if manifest.get("schema") != 1:
+        raise ValueError("Unsupported LUMI release manifest")
+    return manifest["platforms"]
+
+
+def checked_manifest(key):
+    entry = manifest_platforms().get(key)
+    if not entry:
+        raise ValueError(f"No published engine for {key} in this checkout. For local integration use --existing-companion.")
+    if not re.fullmatch("[0-9a-f]{64}", entry["sha256"]):
+        raise ValueError("Invalid engine digest")
+    return entry
+
+
+def extract(archive, target):
+    # Release bundles contain regular files and directories only, including on macOS.
+    with tarfile.open(archive, "r:gz") as tar:
+        for item in tar:
+            if not (item.isfile() or item.isdir()) or "\\" in item.name or ":" in item.name:
+                raise ValueError(f"Unexpected engine member: {item.name}")
+            tar.extract(item, target, filter="data")
+
+
+def download(entry, archive):
+    digest = hashlib.sha256()
+    with archive.open("wb") as out:
+        for part in entry["parts"]:
+            url = part["url"]
+            if not url.startswith("https://github.com/DAGroup-PKU/ESPA/releases/download/"):
+                raise ValueError("Engine asset has an unexpected origin")
+            part_hash = hashlib.sha256()
+            with urllib.request.urlopen(url, timeout=90) as stream:
+                while chunk := stream.read(1024 * 1024):
+                    part_hash.update(chunk)
+                    digest.update(chunk)
+                    out.write(chunk)
+            if part_hash.hexdigest() != part["sha256"]:
+                raise ValueError("Engine download checksum mismatch")
+    if digest.hexdigest() != entry["sha256"]:
+        raise ValueError("Incomplete or damaged engine archive")
+
+
+def mac_app():
+    key = "macos-arm64-metal"
+    entry = checked_manifest(key)
+    installer = entry.get("format") == "installer-dmg"
+    if not installer and entry.get("format") != "dmg":
+        raise ValueError("Expected a pinned native macOS disk image")
+    parent = ROOT / "engine" / key
+    parent.mkdir(parents=True, exist_ok=True)
+    destination = parent / entry["sha256"] / "OpenESPA.app"
+    installed = Path(os.environ.get("ESPA_APPLICATIONS_DIR", "/Applications")) / "ESPA.app"
+    receipt = destination.parent / "installer-complete"
+    if installer and receipt.is_file() and installed.is_dir():
+        return installed
+    if not installer and destination.is_dir():
+        return destination
+    with tempfile.TemporaryDirectory(dir=parent) as tmp:
+        work = Path(tmp)
+        disk = work / "OpenESPA.dmg"
+        download(entry, disk)
+        mount = work / "volume"
+        mount.mkdir()
+        subprocess.run(["hdiutil", "attach", "-readonly", "-nobrowse", "-mountpoint", mount, disk], check=True)
+        stage = work / "install"
+        try:
+            if installer:
+                subprocess.run(["codesign", "--verify", "--deep", "--strict", mount / ".payload/ESPA.app"], check=True)
+                subprocess.run(["/bin/bash", mount / "安装 ESPA.command"], check=True)
+                subprocess.run(["codesign", "--verify", "--deep", "--strict", installed], check=True)
+                receipt.parent.mkdir(exist_ok=True)
+                receipt.touch()
+                return installed
+            app = mount / "OpenESPA.app"
+            subprocess.run(["codesign", "--verify", "--deep", "--strict", app], check=True)
+            stage.mkdir()
+            subprocess.run(["ditto", app, stage / app.name], check=True)
+        finally:
+            subprocess.run(["hdiutil", "detach", mount], check=True)
+        try:
+            stage.rename(destination.parent)
+        except OSError:
+            if not destination.is_dir():
+                raise
+    return destination
+
+
+def provision(key):
+    parent = ROOT / "engine" / key
+    if not manifest_platforms().get(key) and engine_file(parent).is_file():
+        return parent
+    entry = checked_manifest(key)
+    parent.mkdir(parents=True, exist_ok=True)
+    home = parent / entry["sha256"]
+    if engine_file(home).is_file():
+        return home
+    with tempfile.TemporaryDirectory(dir=parent) as temp:
+        staging = Path(temp)
+        archive = staging / "engine.tar.gz"
+        download(entry, archive)
+        payload = staging / "payload"
+        extract(archive, payload)
+        if not engine_file(payload).is_file():
+            raise ValueError("Engine entry point is missing")
+        try:
+            payload.rename(home)
+        except OSError:
+            if not engine_file(home).is_file():
+                raise
+    return home
+
+
+def await_service(child, port, profile):
+    for _ in range(240):
+        if child.poll() is not None:
+            raise RuntimeError(f"{profile} exited with status {child.returncode}")
+        if get_health(port, profile):
+            return
+        time.sleep(0.5)
+    raise RuntimeError(f"{profile} startup timed out on port {port}")
+
+
+def run(args):
+    if sys.platform == "darwin":
+        if args.existing_companion:
+            raise ValueError("Select a managed endpoint in the native macOS app")
+        return subprocess.call(["open", "-W", mac_app()])
+    default_port = args.port is None
+    args.port = 8770 if default_port else args.port
+    if not 0 < args.port < 65536 or not 0 < args.companion_port < 65536 or args.port == args.companion_port:
+        raise ValueError("Choose distinct valid local ports")
+    env = os.environ.copy()
+    env.pop("LUMI_API_PORT", None)
+    env.update(LUMI_ESPA_PORT=str(args.port), LUMI_ESPA_COMPANION_PORT=str(args.companion_port))
+    if not env.get("LUMI_ESPA_DATA"):
+        data = Path(env.get("LOCALAPPDATA") or env.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+        env["LUMI_ESPA_DATA"] = str(data / "OpenESPA/workspace")
+    revision = (ROOT / "SOURCE_REVISION").read_text().strip()
+    key = platform_key()
+    pinned = manifest_platforms().get(key)
+    installed = engine_file(ROOT / "engine" / key).is_file()
+    attach = args.existing_companion or (not args.require_bundled_engine and not pinned and
+                                         not installed and get_health(args.companion_port, "companion"))
+    mode = "existing" if attach else ((pinned or {}).get("sha256") or "bundled")
+    identity = hashlib.sha256(f"{ROOT}|{revision}|{env['LUMI_ESPA_DATA']}|{args.companion_port}|{mode}".encode()).hexdigest()
+    env["LUMI_PA_LAUNCH_ID"] = "openespa-" + identity
+    if default_port and get_health(args.port, "espa") and not get_health(args.port, "espa", env["LUMI_PA_LAUNCH_ID"]):
+        args.port = 8781
+        env["LUMI_ESPA_PORT"] = str(args.port)
+    if get_health(args.port, "espa", env["LUMI_PA_LAUNCH_ID"]):
+        url = f"http://127.0.0.1:{args.port}"
+        print(url, flush=True)
+        if not args.no_browser:
+            webbrowser.open(url)
+        return 0
+    if get_health(args.port, "espa"):
+        raise ValueError(f"An ESPA workspace already uses port {args.port}")
+    children = []
+    try:
+        if attach:
+            print(f"OpenESPA is using the existing Companion on 127.0.0.1:{args.companion_port}.", flush=True)
+            if not get_health(args.companion_port, "companion"):
+                raise ValueError("The requested local Companion is unavailable")
+            bundled = ROOT / "runtime/bin" / ("node.exe" if os.name == "nt" else "node")
+            node = env.get("LUMI_ESPA_NODE") or (bundled if bundled.is_file() else shutil.which("node"))
+            playwright = ROOT / "runtime/playwright/index.mjs"
+            if playwright.is_file():
+                env.setdefault("DAPA_NATIVE_PLAYWRIGHT_ENTRY", str(playwright))
+        else:
+            home = provision(key)
+            if get_health(args.companion_port, "companion"):
+                raise ValueError("Companion port is occupied. Use --existing-companion to attach explicitly.")
+            children.append(subprocess.Popen([engine_file(home), "companion", "--port", str(args.companion_port)], cwd=home))
+            await_service(children[-1], args.companion_port, "companion")
+            node = home / "bin" / ("node.exe" if os.name == "nt" else "node")
+            env["LUMI_PA_PYTHON"] = str(home / ("python/python.exe" if os.name == "nt" else "python/bin/python3"))
+            entry = home / "playwright/index.mjs"
+            if entry.is_file():
+                env["DAPA_NATIVE_PLAYWRIGHT_ENTRY"] = str(entry)
+        if not node or int(subprocess.check_output([node, "-p", "process.versions.node.split('.')[0]"], text=True)) < 24:
+            raise ValueError("ESPA requires Node.js 24 or newer")
+        env.setdefault("LUMI_PA_PYTHON", sys.executable)
+        if os.name == "nt" and "DAPA_NATIVE_CHROMIUM_EXECUTABLE" not in env:
+            for variable in ("ProgramFiles(x86)", "ProgramFiles", "LOCALAPPDATA"):
+                edge = Path(os.environ.get(variable, ".")) / "Microsoft/Edge/Application/msedge.exe"
+                if edge.is_file():
+                    env["DAPA_NATIVE_CHROMIUM_EXECUTABLE"] = str(edge)
+                    break
+        children.append(subprocess.Popen([node, ROOT / "apps/espa/linux.mjs"], cwd=ROOT, env=env))
+        await_service(children[-1], args.port, "espa")
+        url = f"http://127.0.0.1:{args.port}"
+        print(url, flush=True)
+        if not args.no_browser:
+            webbrowser.open(url)
+        while all(p.poll() is None for p in children):
+            time.sleep(0.4)
+        return next(p.returncode for p in children if p.returncode is not None)
+    finally:
+        for child in reversed(children):
+            if child.poll() is None:
+                child.terminate()
+                try:
+                    child.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    child.kill()
+                    child.wait()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--require-bundled-engine", action="store_true", help="require the pinned release engine")
+    mode.add_argument("--existing-companion", action="store_true", help="use an already running local model manager")
+    parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument("--port", type=int)
+    parser.add_argument("--companion-port", type=int, default=8011)
+    parser.add_argument("--espa", action="store_true", help=argparse.SUPPRESS)
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+    try:
+        sys.exit(run(parser.parse_args()))
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
+        sys.exit(f"OpenESPA: {exc}")

@@ -1,0 +1,88 @@
+LUMI
+
+LUMI is derived from FreeToken. Copyright 2026 FreeToken Authors.
+The original Apache License 2.0 and existing source copyright notices are retained.
+LUMI modifications are distributed under Apache License 2.0 unless an individual
+file states otherwise. This notice does not change third-party license terms.
+
+Bundled and adapted third-party source:
+
+- flash-linear-attention, through SGLang and vLLM:
+  python/freetoken/kernel/fla/
+  Copyright (c) 2023-2025 Songlin Yang, Yu Zhang, as retained in the source files.
+  MIT license: licenses/FLASH-LINEAR-ATTENTION-MIT.txt (upstream v0.3.2 text).
+  Files carrying vLLM/SGLang Apache-2.0 notices retain those notices and remain
+  covered by the accompanying Apache-2.0 LICENSE as well as inherited notices.
+
+- Tri Dao gated layer normalization, through flash-linear-attention/SGLang:
+  python/freetoken/kernel/fla/layernorm_gated.py
+  Copyright (c) 2024, Tri Dao.
+  The inherited FlashAttention BSD-3-Clause license and contributor list are in
+  licenses/FLASH-ATTENTION-BSD-3-Clause.txt and
+  licenses/FLASH-ATTENTION-AUTHORS.txt (upstream v2.8.3).
+
+- llama.cpp / ggml, through vLLM:
+  python/freetoken/kernel/csrc/gguf/
+  Copyright (c) 2023-2024 The ggml authors.
+  MIT license: licenses/LLAMA-CPP-MIT.txt (upstream b2899).
+
+- NVIDIA NCCL 2.27 header:
+  python/freetoken/kernel/csrc/include/freetoken/nccl227.h
+  Copyright (c) 2015-2021, NVIDIA CORPORATION. All rights reserved.
+  The original license text is alongside the header as LICENSE.txt.
+
+- Marked 17.0.5 browser lexer:
+  python/freetoken/webshell/static/vendor/marked.umd.js
+  Copyright (c) 2018-2026, MarkedJS; Copyright (c) 2011-2018, Christopher Jeffrey.
+  Complete notices, including inherited Markdown notices, are in the adjacent
+  marked.LICENSE.md.
+
+- DeepSeek reference inference source:
+  model-descriptions/ds-v4.1-flash/reference/ (source checkout), or the corresponding
+  freetoken/_bundled/descriptions/ directory in installed wheels.
+  Copyright (c) 2023 DeepSeek.
+  MIT license: the reference directory's LICENSE.
+
+- DeepSeek, GLM, Meta and Qwen icons used in documentation:
+  assets/model-icons/deepseek.svg, glm.svg, meta.svg and qwen.svg, from the Lobe Icons collection.
+  Copyright (c) 2023 LobeHub.
+  MIT license: assets/model-icons/LICENSE; provenance: assets/README.md.
+
+- MiniCPM icon used in documentation:
+  assets/model-icons/minicpm.svg, from the OpenBMB MiniCPM-V web demo.
+  Apache-2.0 license: assets/model-icons/MINICPM-APACHE-2.0.txt;
+  provenance: assets/README.md.
+
+- Grouped Qwen IQ prompt and small-window expert kernels:
+  python/freetoken/kernel/csrc/qwen_iq_prefill/
+  Adapted from Strata commit 58ee3227720629ff2e41d640165ebe89c880dfef for
+  disjoint FTW role pointers and recoverable launch errors. Copyright (c) 2026
+  Niko1221 and the Strata contributors. MIT license: LICENSE.strata.
+  The ggml tables retain their notice in third_party/ggml/LICENSE.
+
+- Qwen3.8 expert cache ranking and multilingual MTP vocabulary:
+  model-descriptions/qwen3.8/expert-profile.bin and draft_vocab.bin.
+  From terminal/data/ at the same Strata commit above.
+  Copyright (c) 2026 Niko1221 and the Strata contributors. MIT license:
+  model-descriptions/qwen3.8/LICENSE.
+
+Other files identify adaptations from mini-sglang, SGLang, vLLM, LightLLM,
+FlashInfer and Transformers in their existing source notices; those notices are
+retained. Independently installed dependencies keep their own licenses. Model
+weights are not included in this distribution and retain their respective
+checkpoint licenses and access requirements.
+
+Additional components in the combined source checkout:
+
+- apps/espa/: MIT for ESPA's own code. See apps/espa/LICENSE and the
+  Apache-2.0 text in apps/espa/web/LICENSE-sensitive-text.
+- apps/espa-apple/: MIT for ESPA-authored changes and the mobileLLM client.
+  The vendored Rakazo server retains Apache-2.0. See apps/espa-apple/LICENSE,
+  client/LICENSE, server/source/LICENSE, server/vendor/LICENSE and
+  THIRD_PARTY.md within that component.
+- apps/iphone/: see apps/iphone/LICENSE (Apache-2.0) and the licenses and
+  notices for the bundled Apple modules and integrations.
+- engines/mac/: component and file notices include experiments/qwen36/NOTICE.md,
+  experiments/qwen38-q2/LICENSE-Strata and the Project-Maya-LICENSE under
+  experiments/deepseek-v4.1-flash/iq2-xxs/. These paths are relative to
+  engines/mac/.

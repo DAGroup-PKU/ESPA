@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ESPA — 本地算力私人 Agent 工作台</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="stylesheet" href="./styles/tokens.css" />
+  <link rel="stylesheet" href="./styles/app.css" />
+</head>
+<body>
+  <div id="app" class="espa-shell" data-section="chat">
+    <!-- 移动端/窄屏遮罩 -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <!-- 左侧完整侧栏 -->
+    <aside id="sidebar" class="sidebar" aria-label="导航侧栏"></aside>
+
+    <!-- 折叠态 62px 迷你头像栏（复刻 Mac App avatarSidebar） -->
+    <aside id="avatar-rail" class="avatar-rail" aria-label="Bot 头像栏" hidden></aside>
+
+    <!-- 主工作区（聊天 / 模型管理 / 设置） -->
+    <main id="main-surface" class="main-surface"></main>
+
+    <!-- 弹窗挂载层（快捷操作 ⌘K、Bot 编辑器、模型切换器、试跑、工作区浏览器） -->
+    <div id="modal-root" class="modal-root" hidden></div>
+
+    <!-- 底部胶囊 Toast（复刻 Theme.toastBanner） -->
+    <div id="toast-root" class="toast-root" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

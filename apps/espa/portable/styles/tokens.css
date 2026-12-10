@@ -1,0 +1,138 @@
+/* SPDX-License-Identifier: MIT
+ * ESPA / ESPA Garden Design Tokens
+ * Exact parity with DAPA-main/client/Packages/AppUI/Sources/AppUI/Theme.swift
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Light scheme (default warm ivory + forest teal) */
+  --bg: #f5f4ef;
+  --surface: #ffffff;
+  --surface-2: #eaf0ea;
+  --segment-selected: #ffffff;
+  --hairline: #ccd8ce;
+  --text-primary: #203631;
+  --text-secondary: #4d635a;
+  --text-tertiary: #566a61;
+  --accent: #246a57;
+  --accent-soft: rgba(36, 106, 87, 0.08);
+  --accent-soft-strong: rgba(36, 106, 87, 0.14);
+  --on-accent: #ffffff;
+  --fit-green: #246a57;
+  --fit-amber: #82571c;
+  --fit-amber-soft: rgba(130, 87, 28, 0.12);
+  --fit-gray: #566a61;
+  --danger: #ac372b;
+  --danger-soft: rgba(172, 55, 43, 0.12);
+  --sensitive-on-accent: #8c1b15;
+  --sensitive-on-accent-bg: #ffe9e2;
+  --sensitive-badge-bg: rgba(250, 204, 21, 0.85);
+  --sensitive-badge-fg: #111827;
+  --brand-ink: #a91600;
+  --blue: #2563eb;
+  --blue-soft: rgba(37, 99, 235, 0.08);
+  --green-flow: #15803d;
+  --green-flow-soft: rgba(21, 128, 61, 0.08);
+  --composer-glass: rgba(245, 244, 239, 0.88);
+  --shadow-card: 0 1px 3px rgba(18, 35, 31, 0.06);
+  --shadow-float: 0 12px 32px rgba(18, 35, 31, 0.16);
+
+  /* Radii (matching Theme.Radius) */
+  --radius-card: 16px;
+  --radius-canvas: 20px;
+  --radius-field: 12px;
+  --radius-control: 10px;
+  --radius-sm: 6px;
+
+  /* Spacing (matching Theme.Space) */
+  --space-xs: 6px;
+  --space-sm: 10px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 20px;
+  --space-xxl: 28px;
+
+  /* Layout widths (matching Theme.Layout & RootView/ChatDetailView) */
+  --sidebar-width: 268px;
+  --rail-width: 62px;
+  --reading-column: 720px;
+  --form-column: 660px;
+  --header-height: 46px;
+
+  /* Typography */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Segoe UI", "Microsoft YaHei", "Noto Sans CJK SC", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+
+  /* Motion */
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12231f;
+    --surface: #1b302a;
+    --surface-2: #223a32;
+    --segment-selected: #315044;
+    --hairline: #3d5b4d;
+    --text-primary: #edf4ed;
+    --text-secondary: #bacdc0;
+    --text-tertiary: #a6bcaf;
+    --accent: #97c6aa;
+    --accent-soft: rgba(151, 198, 170, 0.14);
+    --accent-soft-strong: rgba(151, 198, 170, 0.22);
+    --on-accent: #12231f;
+    --fit-green: #97c6aa;
+    --fit-amber: #e8ba74;
+    --fit-amber-soft: rgba(232, 186, 116, 0.16);
+    --fit-gray: #a6bcaf;
+    --danger: #f5a095;
+    --danger-soft: rgba(245, 160, 149, 0.16);
+    --sensitive-on-accent: #711813;
+    --sensitive-on-accent-bg: #ffe6de;
+    --blue: #60a5fa;
+    --blue-soft: rgba(96, 165, 250, 0.12);
+    --green-flow: #4ade80;
+    --green-flow-soft: rgba(74, 222, 128, 0.11);
+    --composer-glass: rgba(18, 35, 31, 0.90);
+    --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.24);
+    --shadow-float: 0 16px 40px rgba(0, 0, 0, 0.45);
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #12231f;
+  --surface: #1b302a;
+  --surface-2: #223a32;
+  --segment-selected: #315044;
+  --hairline: #3d5b4d;
+  --text-primary: #edf4ed;
+  --text-secondary: #bacdc0;
+  --text-tertiary: #a6bcaf;
+  --accent: #97c6aa;
+  --accent-soft: rgba(151, 198, 170, 0.14);
+  --accent-soft-strong: rgba(151, 198, 170, 0.22);
+  --on-accent: #12231f;
+  --fit-green: #97c6aa;
+  --fit-amber: #e8ba74;
+  --fit-amber-soft: rgba(232, 186, 116, 0.16);
+  --fit-gray: #a6bcaf;
+  --danger: #f5a095;
+  --danger-soft: rgba(245, 160, 149, 0.16);
+  --sensitive-on-accent: #711813;
+  --sensitive-on-accent-bg: #ffe6de;
+  --blue: #60a5fa;
+  --blue-soft: rgba(96, 165, 250, 0.12);
+  --green-flow: #4ade80;
+  --green-flow-soft: rgba(74, 222, 128, 0.11);
+  --composer-glass: rgba(18, 35, 31, 0.90);
+  --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.24);
+  --shadow-float: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,1 @@
+Contains the browser distribution of @xterm/xterm 6.0.0 from the official npm registry. The code and stylesheet are bundled locally so the terminal works without contacting a package host. See LICENSE for the upstream MIT license.

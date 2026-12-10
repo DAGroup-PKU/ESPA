@@ -1,0 +1,6 @@
+engine/*/*
+!engine/*/.gitkeep
+__pycache__/
+*.pyc
+dist/
+runtime/

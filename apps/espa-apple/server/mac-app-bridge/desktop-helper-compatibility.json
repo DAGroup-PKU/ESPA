@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "protocolVersion": "1",
+  "sourceSha256": "ee71508a49395f9439cf38eef17981a12dbaac8d09f6ce9cc0ff01229e385171",
+  "entries": [
+    {
+      "files": {
+        "Contents/Info.plist": "4f39f890728e3f3dc18ba0c00dc6f60fa57b511d30b334a5cb55202a1c045d87",
+        "Contents/MacOS/DAPAMacControl": "6f48df40623a2572bbc72a9f99318a95cd7f295aa32630afb2893e14fe6e8fae",
+        "Contents/_CodeSignature/CodeResources": "6686de10a28a2fe11b36cbb86dcbacc827cfc4ea116b4dabf1845e5aee629e9b"
+      }
+    }
+  ]
+}

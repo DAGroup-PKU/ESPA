@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESPA · LUMI</title><link rel="stylesheet" href="/style.css"><script type="module" src="/app.js"></script></head>
+<body><aside><header><strong>ESPA</strong><small>LUMI</small></header>
+<h2>Bots</h2><div id="bots"></div><button id="add">New bot</button>
+<details><summary>Archived bots</summary><div id="archived"></div></details></aside>
+<main><header><h1 id="title">Personal Assistant</h1><button id="settings">Edit bot</button></header>
+<nav aria-label="Workspace"><button data-view="chat">Chat</button><button data-view="workspace">Workspace</button><button data-view="monitor">Monitor</button></nav>
+<p id="status" role="status"></p>
+<section id="chat"><div class="bar"><label>Local model <select id="model"></select></label><button id="refresh">Refresh</button><a href="/manage-models" target="_blank" rel="noopener">Manage models</a><select aria-label="Saved chats" id="history"></select><button id="newChat">New chat</button></div>
+<div id="messages" aria-live="polite"></div>
+<form id="compose"><label>Message<textarea id="message" required rows="3"></textarea></label>
+<div id="sensitive" aria-live="polite"></div><div class="bar"><label id="photo">Attach JPEG <input type="file" id="image" accept="image/jpeg"></label><button id="send">Send</button><button id="stop" type="button" disabled>Stop</button></div></form></section>
+<section id="workspace" hidden><h2>Bot memory</h2><label>MEMORY.md<textarea id="memory" rows="5"></textarea></label><button id="saveMemory">Save memory</button>
+<h2>Scratchpad</h2><ul id="notes"></ul><form id="addNote"><label>Task <input id="note" required maxlength="200"></label><button>Add</button></form>
+<h2>Files</h2><ul id="files"></ul><label>Add file <input type="file" id="upload"></label>
+<h2>Workspace tasks</h2><label><input type="checkbox" id="allowTasks"> Allow local workspace tasks</label>
+<form id="task"><label>Task instructions<textarea required id="taskText" rows="2"></textarea></label><button>Run with selected model</button></form>
+<div class="bar"><button id="taskStatus">Check run</button><button id="cancelRun">Stop run</button></div><output id="runResult"></output><div id="approvals"></div>
+<h2>Routines</h2><ul id="routines"></ul><form id="schedule"><label>Name <input required id="routineName"></label><label>Prompt<textarea required id="routinePrompt" rows="2"></textarea></label><label>Cron schedule <input id="cron" required value="0 9 * * *"></label><button>Save paused routine</button></form></section>
+<section id="monitor" hidden><div class="bar"><h2>Local resources</h2><button id="sample">Refresh</button></div><dl id="metrics"></dl><p id="nearby"></p></section></main>
+<dialog id="editor"><form id="edit"><h2>Bot profile</h2><label>Name <input id="botName" required maxlength="80"></label><label>Instructions<textarea id="instructions" rows="5" maxlength="20000"></textarea></label><label>Default model <select id="defaultModel"></select></label><label><input type="checkbox" id="pinned"> Pin bot</label><div class="bar"><button>Save</button><button type="button" id="archive">Archive</button><button type="button" id="cancel">Cancel</button></div></form></dialog>
+</body></html>

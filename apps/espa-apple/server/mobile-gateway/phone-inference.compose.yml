@@ -1,0 +1,15 @@
+# Add to the existing DAPA Compose files after building the matching application image.
+services:
+  api:
+    environment:
+      DAPA_PHONE_INFERENCE_SECRET: ${DAPA_PHONE_INFERENCE_SECRET:?Set the local phone inference key}
+      DAPA_PHONE_INFERENCE_INTERNAL_URL: http://api:3100
+      RAKAZO_OPENAI_COMPAT_PRIVATE_HOSTS: ${RAKAZO_OPENAI_COMPAT_PRIVATE_HOSTS:-host.docker.internal},api
+      DAPA_MAC_MODELS_BASE_URL: ${DAPA_MAC_MODELS_BASE_URL:-}
+      DAPA_MAC_MODELS_TOKEN: ${DAPA_MAC_MODELS_TOKEN:-}
+  worker:
+    environment:
+      DAPA_PHONE_INFERENCE_SECRET: ${DAPA_PHONE_INFERENCE_SECRET:?Set the local phone inference key}
+      DAPA_PHONE_INFERENCE_INTERNAL_URL: http://api:3100
+      RAKAZO_OPENAI_COMPAT_PRIVATE_HOSTS: ${RAKAZO_OPENAI_COMPAT_PRIVATE_HOSTS:-host.docker.internal},api
+      DAPA_MAC_MODELS_TOKEN: ${DAPA_MAC_MODELS_TOKEN:-}

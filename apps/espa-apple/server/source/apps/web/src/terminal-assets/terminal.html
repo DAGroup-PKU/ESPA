@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Workspace terminal</title>
+    <link rel="stylesheet" href="./xterm.css">
+    <style>
+      :root { color-scheme: dark; }
+      body { margin: 0; }
+      #terminal { box-sizing: border-box; height: 100dvh; padding: 8px; }
+      #terminal .xterm { height: 100%; }
+    </style>
+    <script defer src="./xterm.js"></script>
+    <script defer src="./terminal.js"></script>
+  </head>
+  <body>
+    <main id="terminal" aria-label="Workspace terminal"></main>
+  </body>
+</html>

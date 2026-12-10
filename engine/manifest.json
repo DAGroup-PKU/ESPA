@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "platforms": {
+    "windows-x64-cuda": null,
+    "windows-arm64-cuda": null,
+    "linux-x64-cuda": null,
+    "macos-arm64-metal": null
+  }
+}
