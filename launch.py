@@ -60,12 +60,23 @@ def checked_manifest(key):
     return entry
 
 
-def extract(archive, target):
+def long_path(path):
+    absolute = str(path.resolve())
+    if os.name == "nt" and not absolute.startswith("\\\\?\\"):
+        return Path("\\\\?\\UNC\\" + absolute[2:] if absolute.startswith("\\\\") else "\\\\?\\" + absolute)
+    return Path(absolute)
+
+
+def extract(archive, target, prefix=""):
     # Release bundles contain regular files and directories only, including on macOS.
     with tarfile.open(archive, "r:gz") as tar:
         for item in tar:
             if not (item.isfile() or item.isdir()) or "\\" in item.name or ":" in item.name:
                 raise ValueError(f"Unexpected engine member: {item.name}")
+            if prefix:
+                if not item.name.startswith(prefix) or item.name == prefix:
+                    continue
+                item = item.replace(name=item.name[len(prefix):])
             tar.extract(item, target, filter="data")
 
 
@@ -160,6 +171,7 @@ def provision(key):
     if not manifest_platforms().get(key) and engine_file(parent).is_file():
         return parent
     entry = checked_manifest(key)
+    parent = long_path(parent)
     parent.mkdir(parents=True, exist_ok=True)
     home = parent / entry["sha256"]
     if engine_file(home).is_file():
@@ -169,9 +181,8 @@ def provision(key):
         archive = staging / "engine.tar.gz"
         download(entry, archive)
         payload = staging / "payload"
-        extract(archive, payload)
-        if entry.get("format") == "openespa-portable":
-            payload = payload / "OpenESPA" / "engine" / key
+        prefix = f"OpenESPA/engine/{key}/" if entry.get("format") == "openespa-portable" else ""
+        extract(archive, payload, prefix)
         if not engine_file(payload).is_file():
             raise ValueError("Engine entry point is missing")
         try:
