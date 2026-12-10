@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import os
+from contextlib import contextmanager
 from pathlib import Path
 import platform
 import re
@@ -53,7 +54,7 @@ def manifest_platforms():
 def checked_manifest(key):
     entry = manifest_platforms().get(key)
     if not entry:
-        raise ValueError(f"No published engine for {key} in this checkout. For local integration use --existing-companion.")
+        raise ValueError(f"No published engine for {key} in this checkout. Check the OpenESPA release for this platform.")
     if not re.fullmatch("[0-9a-f]{64}", entry["sha256"]):
         raise ValueError("Invalid engine digest")
     return entry
@@ -68,6 +69,28 @@ def extract(archive, target):
             tar.extract(item, target, filter="data")
 
 
+@contextmanager
+def release_stream(url):
+    try:
+        response = urllib.request.urlopen(url, timeout=90)
+    except urllib.error.HTTPError as error:
+        error.close()
+        if error.code not in {401, 403, 404} or not shutil.which("gh"):
+            raise
+        tag, asset = url.rsplit("/", 2)[-2:]
+        if not all(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", value) for value in (tag, asset)):
+            raise ValueError("Invalid private release asset name")
+        with subprocess.Popen(["gh", "release", "download", tag, "--repo", "DAGroup-PKU/ESPA",
+                               "--pattern", asset, "--output", "-"], stdout=subprocess.PIPE) as proc:
+            with proc.stdout as stream:
+                yield stream
+            if proc.wait() != 0:
+                raise ValueError("Private release download failed. Check access with gh auth status.")
+    else:
+        with response:
+            yield response
+
+
 def download(entry, archive):
     digest = hashlib.sha256()
     with archive.open("wb") as out:
@@ -76,7 +99,7 @@ def download(entry, archive):
             if not url.startswith("https://github.com/DAGroup-PKU/ESPA/releases/download/"):
                 raise ValueError("Engine asset has an unexpected origin")
             part_hash = hashlib.sha256()
-            with urllib.request.urlopen(url, timeout=90) as stream:
+            with release_stream(url) as stream:
                 while chunk := stream.read(1024 * 1024):
                     part_hash.update(chunk)
                     digest.update(chunk)
@@ -147,6 +170,8 @@ def provision(key):
         download(entry, archive)
         payload = staging / "payload"
         extract(archive, payload)
+        if entry.get("format") == "openespa-portable":
+            payload = payload / "OpenESPA" / "engine" / key
         if not engine_file(payload).is_file():
             raise ValueError("Engine entry point is missing")
         try:
@@ -185,9 +210,7 @@ def run(args):
     revision = (ROOT / "SOURCE_REVISION").read_text().strip()
     key = platform_key()
     pinned = manifest_platforms().get(key)
-    installed = engine_file(ROOT / "engine" / key).is_file()
-    attach = args.existing_companion or (not args.require_bundled_engine and not pinned and
-                                         not installed and get_health(args.companion_port, "companion"))
+    attach = args.existing_companion
     mode = "existing" if attach else ((pinned or {}).get("sha256") or "bundled")
     identity = hashlib.sha256(f"{ROOT}|{revision}|{env['LUMI_ESPA_DATA']}|{args.companion_port}|{mode}".encode()).hexdigest()
     env["LUMI_PA_LAUNCH_ID"] = "openespa-" + identity

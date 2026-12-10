@@ -1,9 +1,119 @@
 {
   "schema": 1,
   "platforms": {
-    "windows-x64-cuda": null,
+    "windows-x64-cuda": {
+      "sha256": "36ee07525fed919c8697b94bac89ac9ed07295acff88c59ea6089d7872970115",
+      "parts": [
+        {
+          "url": "https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10/OpenESPA-0.4.10-windows-x64-cuda.tar.gz.part001",
+          "sha256": "8ea56fa0d6064d019ef106bb9ed262d2b3735c9f592df52e287c6363d5bc7dfd"
+        },
+        {
+          "url": "https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10/OpenESPA-0.4.10-windows-x64-cuda.tar.gz.part002",
+          "sha256": "eef0c9bbc6ba09e15188507f6a2a48a7f3a19dc156e2f41751b4fd079dd93d41"
+        },
+        {
+          "url": "https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10/OpenESPA-0.4.10-windows-x64-cuda.tar.gz.part003",
+          "sha256": "76ac14cb02fd2e2d78d5883f4a91afd4c0cfd4e166f7324a5d79f5e709e813fc"
+        },
+        {
+          "url": "https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10/OpenESPA-0.4.10-windows-x64-cuda.tar.gz.part004",
+          "sha256": "0f4dcff2eae29112640cc09a6da3b60e84576d53d6c16323af21b0cf41fe4a21"
+        },
+        {
+          "url": "https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10/OpenESPA-0.4.10-windows-x64-cuda.tar.gz.part005",
+          "sha256": "e185822cd1c38dafc47b0c13ddb66cda65367eb23777d67e1982501f5c82d9d5"
+        },
+        {
+          "url": "https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10/OpenESPA-0.4.10-windows-x64-cuda.tar.gz.part006",
+          "sha256": "c4ef7b0a50581142dc26169da4486fbdf0d24a7d62a51bde09e480c6a36d0cf4"
+        },
+        {
+          "url": "https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10/OpenESPA-0.4.10-windows-x64-cuda.tar.gz.part007",
+          "sha256": "2f17db6224f84c89445cbdf6068b6e683742cfb6042bdf13900d4082038c228e"
+        },
+        {
+          "url": "https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10/OpenESPA-0.4.10-windows-x64-cuda.tar.gz.part008",
+          "sha256": "76770ab6ec88a2ea7f01bf9aec33131ae29fc1af6f9923bb248b5a4fa19f1513"
+        },
+        {
+          "url": "https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10/OpenESPA-0.4.10-windows-x64-cuda.tar.gz.part009",
+          "sha256": "12bdef9ab283647fcde95b7e6f6c375e1713b54917d35d0209de8dad2602232c"
+        }
+      ],
+      "format": "openespa-portable"
+    },
     "windows-arm64-cuda": null,
-    "linux-x64-cuda": null,
+    "linux-x64-cuda": {
+      "sha256": "c5a045dfcfacf24846ab1e5ec2ab31e1b12d9eb053e7a202b71cf545bb293c4a",
+      "parts": [
+        {
+          "url": "https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10/OpenESPA-0.4.10-linux-x64-cuda.tar.gz.part001",
+          "sha256": "67ecb1cccd6e720b90537ff8b8abc191f1cc01eadc1dc5aab095104a3a67d608"
+        },
+        {
+          "url": "https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10/OpenESPA-0.4.10-linux-x64-cuda.tar.gz.part002",
+          "sha256": "8ccfd70306f25b5f94a393feb44cc98aa22a2bdb810c60244535117c2efc9678"
+        },
+        {
+          "url": "https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10/OpenESPA-0.4.10-linux-x64-cuda.tar.gz.part003",
+          "sha256": "2b26c951d94697756953fa9eea941b33796b62ee3a82794e6956196246704351"
+        },
+        {
+          "url": "https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10/OpenESPA-0.4.10-linux-x64-cuda.tar.gz.part004",
+          "sha256": "fa72fb30e9a589c3fef19cf63d2662f96153a5fb881c09d4ef52150d9db785b0"
+        },
+        {
+          "url": "https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10/OpenESPA-0.4.10-linux-x64-cuda.tar.gz.part005",
+          "sha256": "b18a88971f545593cd1b3810adda9aaab28382cb0299a9f49cbb1a758603ee87"
+        },
+        {
+          "url": "https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10/OpenESPA-0.4.10-linux-x64-cuda.tar.gz.part006",
+          "sha256": "f7babffb2d58c2e67bc3a558229f26c5daa447dcedd609c4597296ee7a823e94"
+        },
+        {
+          "url": "https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10/OpenESPA-0.4.10-linux-x64-cuda.tar.gz.part007",
+          "sha256": "f060e61906e4f42638daaff5f3ecd2c70c8e2fd8a0a3281e96f7d909556eef9c"
+        },
+        {
+          "url": "https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10/OpenESPA-0.4.10-linux-x64-cuda.tar.gz.part008",
+          "sha256": "fdc8ec9d251e860573c3d94334e2abe1ec74fcf61e71696fa69020073e47135f"
+        },
+        {
+          "url": "https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10/OpenESPA-0.4.10-linux-x64-cuda.tar.gz.part009",
+          "sha256": "a8d95c4061a1d016fd29a8de5aa1a32f439baecea7bd51139d876c5f0ba0a953"
+        },
+        {
+          "url": "https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10/OpenESPA-0.4.10-linux-x64-cuda.tar.gz.part010",
+          "sha256": "48c6f89ae45ac26401265c3688eda7a06bed9610eeb29a9f2b584e3c09d3318d"
+        },
+        {
+          "url": "https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10/OpenESPA-0.4.10-linux-x64-cuda.tar.gz.part011",
+          "sha256": "e30a01c8422b6ed0386deecc4ae7630183d33d3c5e0467fe04f6c37b14cd3ac3"
+        },
+        {
+          "url": "https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10/OpenESPA-0.4.10-linux-x64-cuda.tar.gz.part012",
+          "sha256": "9d865234975f7018b739bdc88a8fdc4ea273d7b05ccc3f722136724c55c7db67"
+        },
+        {
+          "url": "https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10/OpenESPA-0.4.10-linux-x64-cuda.tar.gz.part013",
+          "sha256": "f34a80ae611cedf82e0e61714396f0dc4d8d5def4160e709b48042d52909400f"
+        },
+        {
+          "url": "https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10/OpenESPA-0.4.10-linux-x64-cuda.tar.gz.part014",
+          "sha256": "5806aafa9f2af2b44271341c9fd8ac27132a2aa95a74fb3358e80f08e0e42cc1"
+        },
+        {
+          "url": "https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10/OpenESPA-0.4.10-linux-x64-cuda.tar.gz.part015",
+          "sha256": "f192930af9fcfa38c68102742a95e0c7a2f56adf63002d54574c91fd221657b4"
+        },
+        {
+          "url": "https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10/OpenESPA-0.4.10-linux-x64-cuda.tar.gz.part016",
+          "sha256": "0d4a3bdf6a80cdbc0e4e1bc68813b0d8f45b037c5d76c2836c253f2b06eea907"
+        }
+      ],
+      "format": "openespa-portable"
+    },
     "macos-arm64-metal": null
   }
 }
