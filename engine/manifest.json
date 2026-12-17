@@ -32,6 +32,27 @@
         }
       ]
     },
-    "macos-arm64-metal": null
+    "macos-arm64-metal": {
+      "format": "openespa-mac",
+      "sha256": "90362167edeb65b5f93deda2c00a76a11cf512d44b6f93904a0d0f6da92d3823",
+      "parts": [
+        {
+          "url": "https://github.com/DAGroup-PKU/ESPA/releases/download/preview-0.4.10.3/OpenESPA-preview-0.4.10.3-macos-arm64.dmg",
+          "sha256": "90362167edeb65b5f93deda2c00a76a11cf512d44b6f93904a0d0f6da92d3823"
+        }
+      ],
+      "engine": {
+        "format": "lumi-mac-components",
+        "sha256": "1431e40b4a41870c33cf650fe0ea8419ab27994e5871e5206b6348c1f685e2bf",
+        "parts": [
+          {
+            "url": "https://github.com/DAGroup-PKU/ESPA/releases/download/preview-0.4.10.3/lumi-engine-macos-arm64.tar.gz",
+            "sha256": "1431e40b4a41870c33cf650fe0ea8419ab27994e5871e5206b6348c1f685e2bf"
+          }
+        ],
+        "version": "preview-0.4.10.3",
+        "component_sha256": "e6a75a7861304b311b154bab6b960940f353d4d9ce0db5478df11d854fd9ec80"
+      }
+    }
   }
 }

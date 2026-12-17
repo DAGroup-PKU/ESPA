@@ -170,6 +170,9 @@ def download(entry, archive):
 def mac_app():
     key = "macos-arm64-metal"
     entry = checked_manifest(key)
+    if entry.get("format") == "openespa-mac":
+        import runpy
+        return runpy.run_path(str(ROOT / "engines/mac/mac_runtime.py"))["install"](entry, download)
     installer = entry.get("format") == "installer-dmg"
     if not installer and entry.get("format") != "dmg":
         raise ValueError("Expected a pinned native macOS disk image")

@@ -57,7 +57,11 @@ For the iPhone frontend, extract the [ESPA source ZIP](https://github.com/DAGrou
 
 <a id="start-mac"></a>
 
-On Apple silicon, extract the [macOS candidate package](https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10-r2/OpenESPA-0.4.10-macos-arm64.tar.gz) and open the extracted `OpenESPA` folder. Double-click the only `.command` file to install ESPA. Native hardware validation is pending for this build.
+[Download ESPA for Apple silicon (DMG)](https://github.com/DAGroup-PKU/ESPA/releases/download/macos-0.4.10.3/OpenESPA-preview-0.4.10.3-macos-arm64-offline.dmg) · [SHA-256](https://github.com/DAGroup-PKU/ESPA/releases/download/macos-0.4.10.3/SHA256SUMS) · [Mac setup](OPENESPA.md#mac-首次启动)
+
+On a fresh test Mac running macOS 26.2 or later, verify the download, open the disk image and double-click `启动 ESPA.command`. The installer checks the bundled LUMI engine before installing it. No separate Python, GitHub CLI or engine download is needed after you have the DMG. Choose your own local model in ESPA.
+
+This preview uses an ad hoc signature and has no Apple notarization. To launch from a checkout, run `./espa` with Python 3.12+ and access to the pinned release assets.
 
 </details>
 
@@ -281,7 +285,7 @@ A ✓ marks a device that can run the model locally at that precision. Devices a
 <details>
 <summary><strong>Hardware, storage, and checkpoint notes</strong></summary>
 
-**Hardware.** The Linux and Windows columns cover GeForce RTX 30, 40, and 50 series GPUs on x86-64 Linux or x64 Windows 10 22H2 / 11. Apple silicon Macs require macOS 14+, and iPhones require iOS 17+. RTX Spark N1X uses native Windows 11 ARM64 and 32 GiB unified memory. The [Windows guide](docs/windows.md), [Mac runner matrix](engines/mac/README.md#mac-model-support-matrix), and [iPhone compatibility guide](apps/iphone/docs/Compatibility.md) describe the tested configurations.
+**Hardware.** The Linux and Windows columns cover GeForce RTX 30, 40, and 50 series GPUs on x86-64 Linux or x64 Windows 10 22H2 / 11. The split LUMI installer requires macOS 26.2+ on Apple silicon. iPhones require iOS 17+. RTX Spark N1X uses native Windows 11 ARM64 and 32 GiB unified memory. The [Windows guide](docs/windows.md), [Mac runner matrix](engines/mac/README.md#mac-model-support-matrix), and [iPhone compatibility guide](apps/iphone/docs/Compatibility.md) describe the tested configurations.
 
 **Storage.** For NVIDIA checkpoints, these estimates include both the download and FTW conversion on the same disk. An existing FTW checkpoint loads directly.
 
