@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: MIT
 #if os(iOS) && !targetEnvironment(simulator)
 import AppRuntime
 import Darwin

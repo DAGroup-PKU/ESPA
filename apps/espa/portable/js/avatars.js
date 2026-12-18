@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: MIT
 // Exact 8 robot silhouettes & 11-color palette from DAPA-main NativeBotAvatar.swift
 
 export const ROBOT_PALETTE = [

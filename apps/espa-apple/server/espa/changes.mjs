@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: MIT
 // ESPA's own record of the files a coding turn changes: originals are captured before the agent writes,
 // diffs are computed at the end of the turn, and "undo" restores the originals. Independent of the engine.
 import { constants, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";

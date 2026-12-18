@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: MIT
 // Does a new message continue the conversation's previous request, or is it a new, unrelated one?
 // Obvious follow-ups are decided by rules; everything else by a short call to the local model. Failures count as
 // "continue", so a judging problem never drops context the user meant to keep.

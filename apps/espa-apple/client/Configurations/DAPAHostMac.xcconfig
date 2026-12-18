@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: MIT
 // Opt-in full host distribution only: xcodebuild ... -xcconfig Configurations/DAPAHostMac.xcconfig
 // Never use this configuration for iOS or the lightweight sandboxed Mac package.
 // Only ESPA's application target consumes these settings. Do not override global

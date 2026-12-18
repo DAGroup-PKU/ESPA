@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: MIT
 import { constants, closeSync, fstatSync, lstatSync, openSync } from "node:fs";
 
 export function openRegularFile(path) {

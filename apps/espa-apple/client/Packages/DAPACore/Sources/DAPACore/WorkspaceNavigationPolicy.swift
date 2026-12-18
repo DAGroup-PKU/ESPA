@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: MIT
 import Foundation
 
 /// Native credentials and request bodies never cross the workspace's origin boundary.

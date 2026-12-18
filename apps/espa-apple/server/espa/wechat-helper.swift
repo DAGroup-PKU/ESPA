@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: MIT
 // ESPA WeChat helper (-new): sends one text message in the signed-in WeChat for Mac, for ESPA's wechat_send tool.
 // Input (JSON on stdin): { "operation": "status" | "send", "contact": String, "text": String }
 // Output (JSON on stdout): { "status": ..., "message": ..., ... }

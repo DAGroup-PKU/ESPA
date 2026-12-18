@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: MIT
 import { currentToolTraffic } from "./tool-traffic.mjs";
 import { createHash, randomUUID } from "node:crypto";
 import { lookup } from "node:dns/promises";

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: MIT
 // The agent's browser: opencode drives ESPA's Chromium through the espa-browser MCP tools (browser-tools.mjs),
 // which call back into this module over a loopback endpoint. One persistent Chromium profile per workspace keeps
 // the user's logins. Logins, captchas and payments are handed to the user in ESPA's takeover panel.

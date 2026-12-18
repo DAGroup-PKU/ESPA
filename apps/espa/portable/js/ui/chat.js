@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: MIT
 // Main Chat Surface (header, find bar, message thread, composer) — parity with ChatDetailView.swift & Composer.swift
 
 import { renderSources } from "./sources.js";

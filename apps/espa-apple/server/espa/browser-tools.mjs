@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: MIT
 // espa-browser: stdio MCP server that opencode starts. It owns no browser itself: every call goes to the ESPA
 // server over loopback (ESPA_INTERNAL_URL + ESPA_INTERNAL_TOKEN), which drives Chromium and the user's takeover panel.
 import { createInterface } from "node:readline";

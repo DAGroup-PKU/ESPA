@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: MIT
 import Foundation
 
 /// The card ESPA draws for one coding-agent tool call.

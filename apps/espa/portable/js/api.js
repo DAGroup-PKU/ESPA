@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: MIT
 // Unified ESPA Web API Client
 // Mode 1 ("host"):   Talks to ESPA Cross-Platform Host Backend (/__dapa/native/v1/*)
 // Mode 2 ("direct"): Connects directly to any local OpenAI-compatible compute port (/v1/*)

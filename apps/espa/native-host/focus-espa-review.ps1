@@ -1,4 +1,4 @@
-﻿# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+﻿# SPDX-License-Identifier: MIT
 $ErrorActionPreference = 'Stop'
 $request = [Console]::In.ReadToEnd() | ConvertFrom-Json
 if ($request.id -notmatch '^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$') { throw 'Invalid review' }

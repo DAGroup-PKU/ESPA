@@ -1,12 +1,12 @@
 # Sources and licensing
 
-ESPA's own code uses the [PolyForm Noncommercial License 1.0.0](LICENSE) unless a file or component specifies different terms. The [repository notice](../../NOTICE) preserves earlier grants and credits.
+ESPA's own code uses the [MIT License](LICENSE). Third-party components retain their own licenses. See the [repository notice](../../NOTICE) for additional credits.
 
 ## mobileLLM
 
-The client derives from [mobileLLM](https://github.com/nanguoyu/mobileLLM/tree/de7b465aada75cd5c0b4975b02bf56b36d067861) (copyright 2026 Dong Wang). The [client MIT license](client/LICENSE) covers that upstream code. Files marked MIT retain those terms.
+The client derives from [mobileLLM](https://github.com/nanguoyu/mobileLLM/tree/de7b465aada75cd5c0b4975b02bf56b36d067861) (copyright 2026 Dong Wang). The [client MIT license](client/LICENSE) covers that upstream code.
 
-ESPA adds the native shell, workspace connections, origin and session isolation, model loading, provider configuration, offline storage boundaries, build tooling and tests. Additions marked `PolyForm-Noncommercial-1.0.0` use the [ESPA license](LICENSE).
+ESPA adds the native shell, workspace connections, origin and session isolation, model loading, provider configuration, offline storage boundaries, build tooling and tests.
 
 ## Phone control
 

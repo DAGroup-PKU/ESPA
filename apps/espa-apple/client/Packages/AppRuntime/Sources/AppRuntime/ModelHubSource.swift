@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: MIT
 import Foundation
 
 /// Shared source policy for catalog metadata and model artifacts. Identity remains repo/revision/file.

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: MIT
 import { execFile } from "node:child_process";
 import { constants } from "node:fs";
 import { open, statfs } from "node:fs/promises";

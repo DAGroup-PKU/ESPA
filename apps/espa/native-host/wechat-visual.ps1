@@ -1,4 +1,4 @@
-﻿# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+﻿# SPDX-License-Identifier: MIT
 Add-Type -AssemblyName System.Drawing
 Add-Type -AssemblyName System.Runtime.WindowsRuntime
 Add-Type -TypeDefinition @'

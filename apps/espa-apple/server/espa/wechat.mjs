@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: MIT
 // Sending a WeChat message from the user's signed-in WeChat for Mac (wechat_send).
 // ESPA shows a confirmation card with the recipient and the exact text; after "确认发送" the ESPA WeChat helper
 // (wechat-helper.swift, built by espa-new.sh into helpers/) opens the chat, checks its title is that contact,

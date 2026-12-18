@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: MIT
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import worker from './cloudflare-worker.mjs';

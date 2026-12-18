@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: MIT
 // Right-side Bot Workspace Panel (parity with NativeBotProfileView.swift)
 
 import { renderBotAvatarHTML } from "../avatars.js";

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: MIT
 // Text tool calls for LUMI's frontier runners (DeepSeek V4.x, GLM-5.3, Qwen3.8 Flash Next ...).
 // Those runners take plain role/content chats and reject OpenAI tool fields, so OpenCode reaches them through this
 // translator: the tool list goes into the system prompt, tool calls and results become text, and a reply that is a

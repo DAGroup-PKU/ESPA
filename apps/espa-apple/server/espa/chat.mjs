@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: MIT
 // ESPA chat: every chat turn (Mac, paired iPhone, WeChat, image turns) runs as an OpenCode session and streams back
 // to the ESPA app as NDJSON frames (start, delta, reasoning, tool, webTraffic, localAction, changes, done).
 import { randomUUID } from "node:crypto";

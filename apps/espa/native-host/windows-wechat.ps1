@@ -1,4 +1,4 @@
-﻿# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+﻿# SPDX-License-Identifier: MIT
 Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
 Add-Type -Path (Join-Path $PSScriptRoot 'WeChatClipboard.cs') -ReferencedAssemblies System.Windows.Forms,System.Drawing

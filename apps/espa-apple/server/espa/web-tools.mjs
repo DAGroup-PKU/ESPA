@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: MIT
 // ESPA web tools for the OpenCode harness: a stdio MCP server with `web_search` and `web_fetch`.
 // It is the only web path for Mac chat turns: the app no longer searches on its own for them.
 // Speed comes from fewer model turns, not only faster requests: every extra search -> fetch round costs the model a

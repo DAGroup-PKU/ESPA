@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: MIT
 param([string]$PipeName, [int]$HostProcess, [string]$StatusPath)
 $ErrorActionPreference = 'Stop'
 function Set-LoginState([string]$state) {

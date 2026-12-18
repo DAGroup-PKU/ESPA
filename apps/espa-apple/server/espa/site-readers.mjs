@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: MIT
 // Structured reading for sites whose pages are a poor fit for HTML-to-text, used by web_fetch (web-tools.mjs).
 // A reader maps a page URL to the site's own public JSON endpoint and returns a short, ready-to-use text, so the model
 // gets the answer in one call instead of scraping a JavaScript app's markup (or falling back to curl in the shell).

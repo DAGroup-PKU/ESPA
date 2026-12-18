@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: MIT
 // ESPA server: one process on 127.0.0.1:8771 with OpenCode as the core.
 // - Every chat turn runs as an OpenCode session (chat.mjs) with ESPA's tools: espa-web (search, page reading) and
 //   espa-browser (Chromium GUI control with user takeover for logins).

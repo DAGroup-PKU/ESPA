@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: MIT
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseBingRSS, parse360, parseBaidu, isPublicAddress, htmlToText, search, fetchPage, formatSearch, callTool } from "./web-tools.mjs";

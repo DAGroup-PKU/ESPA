@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: MIT
 // Modals: Command Palette (⌘K), Model Switcher, Bot Editor (8 robots + 11 colors + photo), Workspace Browser
 
 import { renderSources, sourceLink } from "./sources.js";

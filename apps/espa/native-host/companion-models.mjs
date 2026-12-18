@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: MIT
 import { createHash } from "node:crypto";
 import { isAbsolute, normalize } from "node:path";
 import { boundedJson } from "./workbench.mjs";

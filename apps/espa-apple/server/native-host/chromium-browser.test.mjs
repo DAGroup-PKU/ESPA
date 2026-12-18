@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: MIT
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import { createServer, request } from "node:http";

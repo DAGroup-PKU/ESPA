@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: MIT
 import { fetchSearchBytes, searchError } from "./public-web-search.mjs";
 
 const dateInShanghai = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Shanghai" });

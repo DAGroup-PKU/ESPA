@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: MIT
 const rendered = new WeakMap();
 
 export function updatePart(element, html, scrollSelector) {

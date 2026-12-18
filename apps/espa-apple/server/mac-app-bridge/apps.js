@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: MIT
 // Fixed JXA entry point. Arguments are data, never evaluated as JavaScript.
 function run(argv) {
   const input = JSON.parse(argv[0]);

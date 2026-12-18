@@ -743,6 +743,6 @@ LUMI builds an execution plan from trusted reference code for compatible decoder
 
 ## ⚖️ License and attribution
 
-ESPA's own source and documentation are available under the [PolyForm Noncommercial License 1.0.0](LICENSE), except where a file or component specifies other terms. You can use, modify, and share the covered code for the purposes the license permits. For commercial use outside those terms, obtain separate permission from the rights holders.
+ESPA's own code and documentation are available under the [MIT License](LICENSE). Third-party components retain their own licenses.
 
-Earlier MIT grants remain in effect. See [NOTICE](NOTICE) for the license boundaries and credits, including the [Apple client and its dependencies](apps/espa-apple/THIRD_PARTY.md), [LUMI Companion for iPhone](apps/iphone/LICENSE), and [Mac engine credits](engines/mac/experiments/qwen36/NOTICE.md). Separate engine downloads and model checkpoints have their own terms.
+See [NOTICE](NOTICE) for the license boundaries and credits, including the [Apple client and its dependencies](apps/espa-apple/THIRD_PARTY.md), [LUMI Companion for iPhone](apps/iphone/LICENSE), and [Mac engine credits](engines/mac/experiments/qwen36/NOTICE.md). Separate engine downloads and model checkpoints have their own terms.

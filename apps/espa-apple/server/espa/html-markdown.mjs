@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: MIT
 // HTML -> Markdown for web_fetch, in the spirit of Jina Reader: the page's main content (main / article when there is
 // one), without navigation, headers, footers, forms and scripts, as Markdown with headings, absolute links, lists,
 // tables, code blocks and quotes. A small tolerant tokenizer, no dependencies; good enough for documentation,

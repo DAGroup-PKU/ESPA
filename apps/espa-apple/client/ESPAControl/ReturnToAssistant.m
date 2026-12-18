@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: MIT
 #import <UIKit/UIKit.h>
 
 // A standalone XCTest host has no app UI. Give the foreground back to the ESPA
