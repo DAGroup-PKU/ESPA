@@ -224,4 +224,4 @@ $env:TRITON_STORE_BINARY_ONLY = '1'
 The activation script's ordinary cache remains the control. The binary view's
 disk savings are not a measurement of live RSS savings. The actual PA memory
 qualification and background-application conditions are recorded in
-[the experiment report](../../docs/rtx-spark-experiments.md).
+`docs/rtx-spark-experiments.md` in the full LUMI checkout. This snapshot includes the [decode measurements and validation limits](../../docs/rtx-spark-accel6.md#completed-validation-and-limits).
