@@ -19,6 +19,16 @@ The ESPAxLUMI technical report and [project page](https://dagroup-pku.github.io/
 
 ESPA (Edge-Safe Personal Assistant) helps you draft emails, schedule meetings, and send WeChat messages while keeping sensitive details on your device. It’s powered by LUMI (Local Ultra-Large Model Inference), which streams model weights from SSD so a laptop can run models as large as the 1.6T DeepSeek V4 Pro.
 
+<a id="community"></a>
+
+## 💬 Community
+
+Join the ESPA community on WeChat to ask questions, share your setup, and discuss local inference. Scan the QR code in WeChat **before December 25, 2026**. If the invitation has expired, [request a new code in GitHub Issues](https://github.com/DAGroup-PKU/ESPA/issues/new).
+
+<p align="center">
+  <a href="assets/espa-wechat.png"><img src="assets/espa-wechat.png" alt="WeChat invitation QR code for the ESPA community group" width="240"></a>
+</p>
+
 <a id="demo-video"></a>
 
 ## 🎬 Demo
@@ -129,6 +139,7 @@ In Xcode, choose **DAPA** (the build scheme for ESPA) and your iPhone as the run
 
 - [News](#-news)
 - [Overview](#-overview)
+- [Community](#community)
 - [Demo](#-demo)
 - [Quick Start](#quick-start)
 - [Model and Device Support Matrix](#model-and-device-support-matrix)
