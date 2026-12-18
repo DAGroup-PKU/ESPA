@@ -737,8 +737,6 @@ LUMI builds an execution plan from trusted reference code for compatible decoder
 
 ## ⚖️ License and attribution
 
-- **LUMI.** The FreeToken-derived inference engine uses the [Apache License 2.0](LICENSE). [LUMI Companion for iPhone](apps/iphone/LICENSE) also uses Apache-2.0. The engine's upstream credits and third-party notices are in [NOTICE](NOTICE).
-- **ESPA.** ESPA's own code in the [web app](apps/espa/LICENSE) and [native Apple app](apps/espa-apple/LICENSE) uses the MIT License. The Apple workbench includes the Apache-2.0 Rakazo server. [Apple component licenses and credits](apps/espa-apple/THIRD_PARTY.md)
-- **Mac engine.** The imported Mac code includes file-specific licenses and credits, such as the [oMLX and MLX notices](engines/mac/experiments/qwen36/NOTICE.md). The upstream snapshot has no top-level license file.
+ESPA's own source and documentation are available under the [PolyForm Noncommercial License 1.0.0](LICENSE), except where a file or component specifies other terms. You can use, modify, and share the covered code for the purposes the license permits. For commercial use outside those terms, obtain separate permission from the rights holders.
 
-Model checkpoints are downloaded separately and remain subject to their publishers' licenses and access terms.
+Earlier MIT grants remain in effect. See [NOTICE](NOTICE) for the license boundaries and credits, including the [Apple client and its dependencies](apps/espa-apple/THIRD_PARTY.md), [LUMI Companion for iPhone](apps/iphone/LICENSE), and [Mac engine credits](engines/mac/experiments/qwen36/NOTICE.md). Separate engine downloads and model checkpoints have their own terms.

@@ -90,6 +90,6 @@ When reporting a problem, include the version, operating system, device, selecte
 
 ## License
 
-ESPA's own changes in this component use the [MIT License](LICENSE). The client derives from mobileLLM and the server from Rakazo. Their copyright, MIT and Apache-2.0 licenses, and dependency notices remain in place. Models and external services have their own terms. [Third-party notices](THIRD_PARTY.md)
+This snapshot uses the [PolyForm Noncommercial License 1.0.0](LICENSE) for ESPA's own code unless a file or component specifies other terms. The [third-party notices](THIRD_PARTY.md) cover the MIT-licensed mobileLLM code and other dependencies. Earlier licenses remain in effect for copies received under them.
 
 The original preview was hosted in a private repository. Access to those upstream source and release links requires an authorized GitHub account. If a link returns 404, check the account's access.
