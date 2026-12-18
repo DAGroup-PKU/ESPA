@@ -19,7 +19,7 @@ ESPA-new.app ──► 127.0.0.1:8771  server.mjs ──► 127.0.0.1:18790 Open
 | `chat.mjs` | ESPA turn → OpenCode session → NDJSON frames; approval mode; images; topic isolation; key-node steps |
 | `harness.mjs` | Isolated OpenCode 2 instance, LUMI models, permissions, MCP servers |
 | `agent-browser.mjs` / `browser-tools.mjs` | Browser tools for the agent: open, observe, click, type, press, scroll, ask the user, mail_send |
-| `mail.mjs` | Mail sending: password vault, scripted login/compose (126/163/yeah, 网易企业邮箱, QQ), confirmation card, verification handoff |
+| `mail.mjs` | Mail sending: password vault, scripted login/compose (126/163/yeah, NetEase Enterprise Mail, QQ), confirmation card, verification handoff |
 | `wechat.mjs` / `wechat-helper.swift` | WeChat for Mac: confirmation card, then a small helper app (built by `install`) opens the chat, checks its title, pastes and sends |
 | `smtp.mjs` | Gmail: SMTP over TLS with a Google app password, via the Mac's proxy or direct (no browser login) |
 | `topic.mjs` | Does a new message continue the previous request? (rules, then a short local-model call) |
@@ -28,32 +28,20 @@ ESPA-new.app ──► 127.0.0.1:8771  server.mjs ──► 127.0.0.1:18790 Open
 
 ## Behaviour
 
-- **Approval mode** (composer: 执行方式): `自动执行` (default) answers every engine permission at once; `每步确认` shows
-  ESPA's card before shell commands, work outside the folder and web page actions. Passwords and verification codes
-  are never typed by the model.
-- **Browser**: the agent drives a real Chromium. Logins, captchas, QR codes and payments go to the takeover panel
-  (live mirror with click, type, keys, scroll and drag), then the agent continues.
-- **Email**: "我的邮箱是 a@126.com 我的密码是 …，给 b@qq.com 发邮件，主题是 …". The password is removed from the text the model
-  sees and kept in memory for that conversation (2 h). `mail_send` logs in (126/163/yeah, QQ, Gmail, Outlook), hands any
-  verification to the user, writes and sends the mail, checks for 发送成功 and replies that it was sent. If a page does
-  not match the script, the user finishes that step in the same panel.
-- **WeChat**: "帮我在微信上给张三发消息，内容是 …". After the card is confirmed, the helper `ESPA WeChat-new.app` opens
-  that chat in the signed-in WeChat for Mac, sends only if the chat title is that contact, then looks for the message.
-  It needs Accessibility and Screen Recording for "ESPA WeChat-new" (asked once).
-- **Topic isolation**: an unrelated new message starts a clean engine session, so an earlier task (an email, a web
-  page) is not carried into it; follow-ups and pending approvals stay in the same session.
-- **Not in this step**: Bot task workbench, routines, scheduled mail, phone inference (catalog flags off).
+- **Approval mode.** In the composer, open **Execution mode**. **Run automatically** grants engine permissions by default. **Confirm each step** shows an approval card before shell commands, access outside the working folder, and web page actions. Users enter passwords and verification codes themselves.
+- **Browser.** The agent uses Chromium. For sign-in, CAPTCHA, QR codes, or payments, use the takeover panel to interact with the live page. The agent can resume when you finish.
+- **Email.** For example, “Email Alex the meeting notes with the subject ‘Project update’.” The service strips account passwords from model input and keeps them in memory for that conversation for two hours. The `mail_send` tool signs in to the selected service (126, 163, Yeah, QQ, Gmail, or Outlook), hands verification to the user, sends the approved message, and checks for a success notice. If the page changes, the user can finish that step in the takeover panel.
+- **WeChat.** For example, “Send a WeChat message to Alex saying I’ll arrive at noon.” After approval, `ESPA WeChat-new.app` opens the conversation in WeChat for Mac, checks that the title matches the contact, sends the message and looks for it in the chat. The helper requires Accessibility and Screen Recording permissions.
+- **Topic isolation.** An unrelated message starts a fresh engine session. Follow-ups and pending approvals stay in the same session.
+- **Scope.** The bot task workbench, routines, scheduled mail and phone inference are disabled in this version.
 
-## Use
+## Installation
 
-```bash
-bash server/espa/espa-new.sh install   # ~/Library/Application Support/DAPA/ESPA-new + LaunchAgent org.dapa.espa-new
-bash server/espa/espa-new.sh on        # disable org.dapa.native-host / org.dapa.espa-v2, start org.dapa.espa-new
-bash server/espa/espa-new.sh off       # back to the previous service
-bash server/espa/espa-new.sh status
-```
+The full distribution includes `server/espa/espa-new.sh` to install, enable, disable and inspect the `org.dapa.espa-new` launch agent. This source snapshot omits that installer. For packaged builds, see the [ESPA quick start](../../../../README.md#quick-start).
 
 ## Tests
+
+Run from `apps/espa-apple` with Node.js 24.
 
 ```bash
 node --test server/espa/*.test.mjs

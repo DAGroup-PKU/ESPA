@@ -5,7 +5,7 @@ An optional per-user MCP bridge for the Mac's signed-in **Mail**, **Calendar** a
 copied into ESPA. It is shared by the connected web/iPhone session through the PA
 server. The native offline conversation remains separate.
 
-From Terminal on the Mac, in this directory:
+The full distribution includes `install.py`. This snapshot omits the script. With the full distribution, open this directory in Terminal on the Mac and run the following command.
 
 ```sh
 python3 install.py --allow-writes

@@ -1,3 +1,37 @@
+ESPA
+====
+
+Copyright (c) 2026 ESPA contributors
+
+ESPA's own code and documentation are distributed under the MIT License
+in LICENSE. Third-party components retain their respective licenses and
+copyright notices.
+
+Component terms
+---------------
+
+* apps/espa/web/sensitive.js adapts Rakazo code under Apache-2.0.
+  See apps/espa/web/LICENSE-sensitive-text.
+* The Croner copies under apps/espa/ and apps/espa-apple/server/ retain
+  their respective native-host/vendor/croner-LICENSE files.
+* See apps/espa-apple/THIRD_PARTY.md for mobileLLM, PhoneAgent, iCTRL,
+  xterm.js, OpenCode and the Apple runtime dependencies.
+* apps/iphone/ retains its own Apache-2.0 LICENSE.
+* engines/mac/mac_components.py and mac_runtime.py retain their MIT headers.
+  See engines/mac/experiments/qwen36/NOTICE.md for the oMLX and MLX credits.
+* Model icons retain the notices in assets/model-icons/LICENSE and
+  assets/model-icons/MINICPM-APACHE-2.0.txt.
+
+The license for this source tree does not confer rights to separate LUMI
+engine downloads, model weights, external services or third-party trademarks.
+
+Historical LUMI credits
+-----------------------
+
+The following credits are retained from the combined source distribution.
+Paths in this excerpt refer to that distribution. The engine implementation
+and its separate license bundle are outside this source snapshot.
+
 LUMI
 
 LUMI is derived from FreeToken. Copyright 2026 FreeToken Authors.
@@ -71,18 +105,3 @@ FlashInfer and Transformers in their existing source notices; those notices are
 retained. Independently installed dependencies keep their own licenses. Model
 weights are not included in this distribution and retain their respective
 checkpoint licenses and access requirements.
-
-Additional components in the combined source checkout:
-
-- apps/espa/: MIT for ESPA's own code. See apps/espa/LICENSE and the
-  Apache-2.0 text in apps/espa/web/LICENSE-sensitive-text.
-- apps/espa-apple/: MIT for ESPA-authored changes and the mobileLLM client.
-  The vendored Rakazo server retains Apache-2.0. See apps/espa-apple/LICENSE,
-  client/LICENSE, server/source/LICENSE, server/vendor/LICENSE and
-  THIRD_PARTY.md within that component.
-- apps/iphone/: see apps/iphone/LICENSE (Apache-2.0) and the licenses and
-  notices for the bundled Apple modules and integrations.
-- engines/mac/: component and file notices include experiments/qwen36/NOTICE.md,
-  experiments/qwen38-q2/LICENSE-Strata and the Project-Maya-LICENSE under
-  experiments/deepseek-v4.1-flash/iq2-xxs/. These paths are relative to
-  engines/mac/.

@@ -19,6 +19,16 @@ The ESPAxLUMI technical report and [project page](https://dagroup-pku.github.io/
 
 ESPA (Edge-Safe Personal Assistant) helps you draft emails, schedule meetings, and send WeChat messages while keeping sensitive details on your device. It’s powered by LUMI (Local Ultra-Large Model Inference), which streams model weights from SSD so a laptop can run models as large as the 1.6T DeepSeek V4 Pro.
 
+<a id="community"></a>
+
+## 💬 Community
+
+Join the ESPA community on WeChat to ask questions, share your setup, and discuss local inference. Scan the QR code in WeChat **before December 25, 2026**. If the invitation has expired, [request a new code in GitHub Issues](https://github.com/DAGroup-PKU/ESPA/issues/new).
+
+<p align="center">
+  <a href="assets/espa-wechat.png"><img src="assets/espa-wechat.png" alt="WeChat invitation QR code for the ESPA community group" width="240"></a>
+</p>
+
 <a id="demo-video"></a>
 
 ## 🎬 Demo
@@ -50,16 +60,22 @@ Click the preview to watch the 80-second demo. [More use cases on the project pa
 
 **RTX Spark (Windows ARM64)** users can download the [standalone ESPA package](https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10-r2/LUMI-0.4.10-r2-rtx-spark-windows-arm64.tar.gz). The archive includes the workspace, launcher, and native LUMI engine.
 
-For the iPhone frontend, extract the [ESPA source ZIP](https://github.com/DAGroup-PKU/ESPA/archive/refs/heads/main.zip) or clone this repository. While repository access is restricted, sign in with Git Credential Manager or the GitHub CLI before launching.
+The [iPhone source snapshot](#start-iphone) is incomplete. For a desktop installation, use the release for your platform. Downloads from private releases require a GitHub account with repository access.
 
 <details name="quick-start-platform" open>
 <summary><strong>Mac</strong></summary>
 
 <a id="start-mac"></a>
 
-[Download ESPA for Apple silicon (DMG)](https://github.com/DAGroup-PKU/ESPA/releases/download/macos-0.4.10.3/OpenESPA-preview-0.4.10.3-macos-arm64-offline.dmg) · [SHA-256](https://github.com/DAGroup-PKU/ESPA/releases/download/macos-0.4.10.3/SHA256SUMS) · [Mac setup](OPENESPA.md#mac-首次启动)
+[Download ESPA for Apple silicon (DMG)](https://github.com/DAGroup-PKU/ESPA/releases/download/macos-0.4.10.3/OpenESPA-preview-0.4.10.3-macos-arm64-offline.dmg) · [SHA-256](https://github.com/DAGroup-PKU/ESPA/releases/download/macos-0.4.10.3/SHA256SUMS)
 
-On a fresh test Mac running macOS 26.2 or later, verify the download, open the disk image and double-click `启动 ESPA.command`. The installer checks the bundled LUMI engine before installing it. No separate Python, GitHub CLI or engine download is needed after you have the DMG. Choose your own local model in ESPA.
+On a fresh Apple silicon Mac running macOS 26.2 or later, save the DMG and `SHA256SUMS` in the same folder. In Terminal, open that folder and verify the download.
+
+```bash
+shasum -a 256 -c SHA256SUMS
+```
+
+When the check reports `OK`, open the disk image and double-click the launcher whose name ends in `ESPA.command`. The installer verifies the bundled LUMI engine. The DMG includes Python and the engine, so installation works offline. Open ESPA and choose a local model.
 
 This preview uses an ad hoc signature and has no Apple notarization. To launch from a checkout, run `./espa` with Python 3.12+ and access to the pinned release assets.
 
@@ -109,13 +125,7 @@ Use the model picker to select a local FTW checkpoint. Tested text models includ
 
 <a id="start-iphone"></a>
 
-Connect your iPhone (iOS 17+, Developer Mode enabled) to an Apple silicon Mac with Xcode 26+, XcodeGen 2.42+, and CMake. On the Mac, prepare and open the Xcode project.
-
-```bash
-bash apps/espa-apple/scripts/prepare-mac.sh apple && open apps/espa-apple/client/DAPA.xcodeproj
-```
-
-In Xcode, choose **DAPA** (the build scheme for ESPA) and your iPhone as the run destination. Under **mobileLLM → Signing & Capabilities**, select your development team. Click **Run** to install and open **ESPA** on your iPhone. Choose a local model or [pair with your Mac workbench](apps/espa-apple/README.en.md#iphone).
+This checkout contains [Apple client code](apps/espa-apple/client) and [iPhone model notes](apps/iphone/docs/MiniCPM-LES.md). It cannot build the iPhone app on its own. The [XcodeGen project](apps/espa-apple/client/project.yml) references four missing local packages (`LLMCore`, `LLMEngineMLX`, `LLMEngineLlama`, and `LLMEngineApple`) and a missing build script, `embed-qwen36-ftw.sh`.
 
 </details>
 
@@ -129,6 +139,7 @@ In Xcode, choose **DAPA** (the build scheme for ESPA) and your iPhone as the run
 
 - [News](#-news)
 - [Overview](#-overview)
+- [Community](#community)
 - [Demo](#-demo)
 - [Quick Start](#quick-start)
 - [Model and Device Support Matrix](#model-and-device-support-matrix)
@@ -717,7 +728,7 @@ Prefill and decode throughput are measured in tokens per second. Unless noted, p
 Use ESPA to load a local model, chat, and run assistant tasks. To connect another app to LUMI, use an OpenAI- or Anthropic-compatible client. Available endpoints depend on the model runner.
 
 - [Use the ESPA web app on Linux or Windows](apps/espa/README.md)
-- [Set up ESPA on Mac and iPhone](apps/espa-apple/README.en.md)
+- [Apple workbench and iPhone pairing (0.3.0 preview)](apps/espa-apple/README.en.md)
 - [Serve a model and call the LUMI API](USAGE.md#2-serve-the-checkpoint)
 
 The `LUMI` Python distribution provides the `lumi` and `ft` commands. It imports as `freetoken`. The engine reads settings such as `FREETOKEN_HOST` and `FREETOKEN_PIN_BUDGET_GB` directly. The assistant also has its own settings, such as `LUMI_PA_PORT`.
@@ -732,8 +743,6 @@ LUMI builds an execution plan from trusted reference code for compatible decoder
 
 ## ⚖️ License and attribution
 
-- **LUMI.** The FreeToken-derived inference engine uses the [Apache License 2.0](LICENSE). [LUMI Companion for iPhone](apps/iphone/LICENSE) also uses Apache-2.0. The engine's upstream credits and third-party notices are in [NOTICE](NOTICE).
-- **ESPA.** ESPA's own code in the [web app](apps/espa/LICENSE) and [native Apple app](apps/espa-apple/LICENSE) uses the MIT License. The Apple workbench includes the Apache-2.0 Rakazo server. [Apple component licenses and credits](apps/espa-apple/THIRD_PARTY.md)
-- **Mac engine.** The imported Mac code includes file-specific licenses and credits, such as the [oMLX and MLX notices](engines/mac/experiments/qwen36/NOTICE.md). The upstream snapshot has no top-level license file.
+ESPA's own code and documentation are available under the [MIT License](LICENSE). Third-party components retain their own licenses.
 
-Model checkpoints are downloaded separately and remain subject to their publishers' licenses and access terms.
+See [NOTICE](NOTICE) for the license boundaries and credits, including the [Apple client and its dependencies](apps/espa-apple/THIRD_PARTY.md), [LUMI Companion for iPhone](apps/iphone/LICENSE), and [Mac engine credits](engines/mac/experiments/qwen36/NOTICE.md). Separate engine downloads and model checkpoints have their own terms.

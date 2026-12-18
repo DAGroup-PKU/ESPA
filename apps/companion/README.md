@@ -4,10 +4,11 @@ LUMI Companion is the personal assistant (PA) interface for local conversations,
 notes, memory, tasks and reminders. It loads local model weights, connects the
 model to the assistant, and provides an inference monitor in the same browser app.
 
+> This guide describes the full LUMI Companion distribution. For the packages and launchers available in this repository, follow the [ESPA quick start](../../README.md#quick-start). Older download links may require access to the original repository.
+
 ## Project homepage
 
 - [Open the public ESPA × LUMI project page](https://dagroup-pku.github.io/ESPAxLUMI.github.io/) to view the project, benchmarks and installation guides in your browser.
-- [Homepage source and publishing guide](../../docs/site/README.md).
 
 ## Download and install for evaluation
 
@@ -15,7 +16,7 @@ The [installer preview release](https://github.com/204265271/LUMI/releases/tag/p
 
 | Platform | Download and first launch |
 | --- | --- |
-| Windows x64 | Use the native PA ZIP from the [Windows compatibility preview](https://github.com/204265271/LUMI/releases/tag/pa-preview-windows-10-20261107) with Windows 10 22H2 or Windows 11 and a CUDA 13.0-capable NVIDIA driver. Extract it and double-click `lumi-pa.cmd`. See the [Windows PA guide](../../docs/pa-windows.md) for the compatibility check and setup steps. |
+| Windows x64 | Use the native PA ZIP from the [Windows compatibility preview](https://github.com/204265271/LUMI/releases/tag/pa-preview-windows-10-20261107) with Windows 10 22H2 or Windows 11 and a CUDA 13.0-capable NVIDIA driver. Extract it and double-click `lumi-pa.cmd`. See the [Windows setup notes](../../README.md#start-windows). |
 | Linux x64 | [LUMI Companion (.run)](https://github.com/204265271/LUMI/releases/download/pa-preview-setup2/LUMI-Companion-Linux-x64.run). Run `bash LUMI-Companion-Linux-x64.run` on Linux with NVIDIA CUDA 13, GCC/G++ and uv. |
 | macOS | Standalone macOS installer pending. |
 | iPhone | Signed tester installation pending. Developers can build from the iPhone source below. |
@@ -25,7 +26,7 @@ The Windows and Linux previews install the PA and its Python dependencies on fir
 
 ## Install from source for developers
 
-For iPhone development on a Mac with Xcode, see the [native iPhone build guide](../iphone/INSTALL.md) or [download the developer source ZIP](https://github.com/204265271/LUMI/releases/download/pa-preview-setup2/LUMI-Companion-Apple-Developer.zip).
+For iPhone development on a Mac with Xcode, see the [iPhone source limitations](../../README.md#start-iphone) or [download the developer source ZIP](https://github.com/204265271/LUMI/releases/download/pa-preview-setup2/LUMI-Companion-Apple-Developer.zip).
 
 Prepare Linux x86_64, an NVIDIA GPU with driver r580+, Git, [uv](https://docs.astral.sh/uv/),
 a complete CUDA 13 toolkit (`nvcc`, headers and development libraries), and GCC/G++.
@@ -186,12 +187,11 @@ native HTTP adapter; it does not depend on machine-specific scripts in `build/`.
 See the [DeepSeek V4.1 guide](../../docs/deepseek-v41-flash.md) for formats and preparation.
 
 The GSQ-RCO mixed-IQ checkpoint uses the same native runner after
-[GGUF-to-FTW preparation](../../docs/deepseek-v41-gguf.md). Add its complete FTW
+[GGUF-to-FTW preparation](../../docs/deepseek-v41-flash.md#gsq-rco-200-bpw-gguf). Add its complete FTW
 directory in **Local models** and choose **Load and use**. PA marks this format as
 mixed IQ experts with IQ4_NL Engram. Registered directories persist across PA
 restarts; the original GGUF files are not needed to load the completed FTW.
-See the [real PA conversation and KV reuse validation](../../docs/deepseek-v41-gguf-pa.md)
-for the tested settings, latency and reuse counts.
+The full LUMI checkout records the conversation settings, latency and KV reuse counts in `docs/deepseek-v41-gguf-pa.md`.
 
 ## Use the assistant
 
