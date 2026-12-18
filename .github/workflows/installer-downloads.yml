@@ -11,6 +11,7 @@ on:
     paths:
       - .github/workflows/installer-downloads.yml
       - scripts/installer_downloads.py
+      - scripts/installer_trend.py
 
 permissions:
   contents: write
@@ -38,24 +39,32 @@ jobs:
         run: |
           set -euo pipefail
           branch=installer-stats
-          ledger="$RUNNER_TEMP/downloads.json"
+          stats=$(mktemp -d "$RUNNER_TEMP/installer-stats.XXXXXXXX")
+          backfill=""
           remote=$(git ls-remote --heads origin "refs/heads/$branch")
           if [[ -n "$remote" ]]; then
-            git fetch --no-tags --depth=1 origin "refs/heads/$branch"
-            git show FETCH_HEAD:downloads.json > "$ledger"
+            git fetch --no-tags --filter=blob:none origin "refs/heads/$branch"
+            git show FETCH_HEAD:downloads.json > "$stats/downloads.json"
+            if git cat-file -e FETCH_HEAD:history.csv; then
+              git show FETCH_HEAD:history.csv > "$stats/history.csv"
+            else
+              # The old branch contains only ledger snapshots. Import these once.
+              backfill=FETCH_HEAD
+            fi
           fi
 
           # Finish reading all pages before making a commit.
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
-            | python3 scripts/installer_downloads.py "$ledger"
+            | python3 scripts/installer_downloads.py "$stats/downloads.json"
+          python3 -m scripts.installer_trend "$stats" --backfill "$backfill"
 
           if [[ -n "$remote" ]]; then
             git switch --detach FETCH_HEAD
           else
             git switch --orphan "$branch"
           fi
-          cp "$ledger" downloads.json
-          git add -- downloads.json
+          cp "$stats"/{downloads.json,history.csv,downloads.svg} .
+          git add -- downloads.json history.csv downloads.svg
           if git diff --cached --quiet; then
             exit 0
           fi
