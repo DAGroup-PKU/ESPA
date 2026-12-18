@@ -1,0 +1,65 @@
+name: Installer downloads
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+  release:
+    types: [published, edited, deleted]
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/installer-downloads.yml
+      - scripts/installer_downloads.py
+
+permissions:
+  contents: write
+
+concurrency:
+  group: installer-downloads
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.repository == 'DAGroup-PKU/ESPA' && (github.event_name == 'release' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          sparse-checkout: scripts
+          persist-credentials: true
+
+      - name: Record installer counts on the data branch
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          branch=installer-stats
+          ledger="$RUNNER_TEMP/downloads.json"
+          remote=$(git ls-remote --heads origin "refs/heads/$branch")
+          if [[ -n "$remote" ]]; then
+            git fetch --no-tags --depth=1 origin "refs/heads/$branch"
+            git show FETCH_HEAD:downloads.json > "$ledger"
+          fi
+
+          # Finish reading all pages before making a commit.
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            | python3 scripts/installer_downloads.py "$ledger"
+
+          if [[ -n "$remote" ]]; then
+            git switch --detach FETCH_HEAD
+          else
+            git switch --orphan "$branch"
+          fi
+          cp "$ledger" downloads.json
+          git add -- downloads.json
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Update installer downloads"
+          git push origin "HEAD:refs/heads/$branch"
