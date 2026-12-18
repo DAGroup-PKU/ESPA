@@ -4,3 +4,13 @@ __pycache__/
 *.pyc
 dist/
 runtime/
+
+# Local metadata and credentials
+.DS_Store
+._*
+Signing.xcconfig
+*.p8
+*.p12
+.env
+.env.*
+!.env.example

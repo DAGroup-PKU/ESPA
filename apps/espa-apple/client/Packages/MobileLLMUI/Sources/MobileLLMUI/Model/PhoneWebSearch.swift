@@ -5,7 +5,7 @@ import LLMCore
 /// Fetches public evidence for a user-initiated web task.
 public enum PhoneWebSearch {
     public static let defaultBaiduEndpoint = "https://qianfan.baidubce.com/v2/ai_search/web_search"
-    public static let defaultBaiduAPIKey = "bce-v3/ALTAK-sHvAYjw8saZl9QFahRj1h/49c59006b7db32fb4f72d69e059761845b885bb1"
+    public static let defaultBaiduAPIKey = ""
     private static let baiduKeyDefaultsKey = "dapa.baiduSearchAPIKey"
     private static let baiduEndpointDefaultsKey = "dapa.baiduSearchEndpoint"
 
