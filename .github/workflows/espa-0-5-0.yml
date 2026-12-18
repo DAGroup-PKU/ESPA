@@ -1,0 +1,139 @@
+name: Publish ESPA 0.5.0
+"on":
+  push:
+    branches: ["codex/espa-0.5.0-release"]
+permissions:
+  contents: write
+concurrency: espa-release-0-5-0
+jobs:
+  publish:
+    if: github.repository == 'DAGroup-PKU/ESPA' && github.ref == 'refs/heads/codex/espa-0.5.0-release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - name: Copy, verify and publish the four ESPA downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          tag=0.5.0
+          title="ESPA $tag"
+          target=c30e796047eecbf0d1a247a76a4ba09fe0b25a5b
+          test "$(gh api "$repo/commits/main" --jq .sha)" = "$target"
+          test "$(gh api "$repo" --jq .private)" = true
+          test "$(gh api "$repo/git/matching-refs/tags/$tag" --jq 'map(select(.ref == "refs/tags/0.5.0")) | length')" = 0
+          cat > notes.md <<'RELEASE_NOTES'
+          ESPA is a local AI assistant for running models, working with files, and using desktop tools on your own device. This first release in the 0.5 series brings the four desktop builds together under the ESPA name.
+
+          ## Downloads
+
+          | Platform | Package | Requirements |
+          | --- | --- | --- |
+          | macOS | [Apple silicon DMG](https://github.com/DAGroup-PKU/ESPA/releases/download/0.5.0/ESPA-0.5.0-macos-arm64.dmg) | macOS 26.2 or later |
+          | Windows | [x64 installer](https://github.com/DAGroup-PKU/ESPA/releases/download/0.5.0/ESPA-0.5.0-windows-x64.exe) | NVIDIA SM120 GPU and a CUDA 13 compatible driver |
+          | Linux | [x86-64 installer](https://github.com/DAGroup-PKU/ESPA/releases/download/0.5.0/ESPA-0.5.0-linux-x64.run) | NVIDIA SM120 GPU and a CUDA 13 compatible driver |
+          | RTX Spark | [Windows ARM64 archive](https://github.com/DAGroup-PKU/ESPA/releases/download/0.5.0/ESPA-0.5.0-rtx-spark-windows-arm64.tar.gz) | Windows 11 ARM64 and a CUDA 13.4 compatible NVIDIA driver |
+
+          [SHA-256 checksums](https://github.com/DAGroup-PKU/ESPA/releases/download/0.5.0/SHA256SUMS) · [Project page](https://dagroup-pku.github.io/ESPAxLUMI.github.io/) · [Technical report](https://arxiv.org/abs/2612.29160)
+
+          ## Installation
+
+          - **macOS** — On a clean test Mac with write access to `/Applications`, open the disk image and double-click the launcher ending in `ESPA.command`. The offline package includes Python and the LUMI engine. It adds two login services for the current user. This preview is ad hoc signed and has not been notarized by Apple. Mail credential storage is unavailable.
+          - **Windows** — Run the installer, then launch ESPA from the Start menu. Allow about 2.1 GB for dependencies on first use.
+          - **Linux** — In the download directory, run `bash ESPA-0.5.0-linux-x64.run`. Use the same command to reopen ESPA. The first launch downloads about 3.3 GB of dependencies.
+          - **RTX Spark** — Extract the entire archive into a writable local folder. Double-click `espa.cmd` inside the extracted folder and keep the console open. Allow about 2.4 GiB for dependencies on first use.
+
+          Choose or import a local model when ESPA opens. Model weights are separate downloads.
+
+          ## Build information
+
+          The `0.5.0` tag identifies this source snapshot and release. The packages reuse the most recent compiled builds unchanged, with new download names. The Mac build is 0.4.10.3 and the Windows, Linux, and RTX Spark builds are 0.4.10-r2. Installed applications may display their original build identifiers.
+
+          ESPA source code is available under the [MIT License](https://github.com/DAGroup-PKU/ESPA/blob/0.5.0/LICENSE). The [component notices](https://github.com/DAGroup-PKU/ESPA/blob/0.5.0/NOTICE) describe separate terms. GitHub's automatic source archives omit the compiled LUMI engine.
+          RELEASE_NOTES
+          cat > packages <<'PACKAGES'
+          895558221 958804202 73030421f57f12f0a15929081d0ff951ca86f2200e4757d0bdd1ac97a87a559a ESPA-0.5.0-macos-arm64.dmg
+          858544670 167842114 0fefccf146369eafdcf843a83acd3e4b67ac62a1d91b73fab6dd1e36e78a15b8 ESPA-0.5.0-windows-x64.exe
+          858556298 583089401 4e312a34f6d7348212632f0d7c94066dbec69fdb28ae7881e86bf2186bf19e51 ESPA-0.5.0-linux-x64.run
+          859103376 69787228 3189a06772275fee2a0cd73d2f1aaddb495802df726745bac9c1512c83a8b090 ESPA-0.5.0-rtx-spark-windows-arm64.tar.gz
+          PACKAGES
+
+          copy_package() {
+            local id=$1 bytes=$2 sha=$3 name=$4
+            for attempt in 1 2 3; do
+              if gh api "$repo/releases/assets/$id" -H 'Accept: application/octet-stream' > "$name" &&
+                 test "$(stat -c %s "$name")" = "$bytes" &&
+                 echo "$sha  $name" | sha256sum --check; then
+                return 0
+              fi
+              sleep 3
+            done
+            return 1
+          }
+
+          pids=()
+          while read -r id bytes sha name; do
+            copy_package "$id" "$bytes" "$sha" "$name" < /dev/null &
+            pids+=("$!")
+          done < packages
+          for pid in "${pids[@]}"; do wait "$pid"; done
+          awk '{print $3 "  " $4}' packages > SHA256SUMS
+          sha256sum --check SHA256SUMS
+
+          draft=$(gh api "$repo/releases?per_page=100" --jq '.[] | select(.tag_name=="0.5.0") | .id')
+          if [ -z "$draft" ]; then
+            draft=$(gh api --method POST "$repo/releases" -f tag_name="$tag" -f name="$title" -f target_commitish="$target" -F draft=true -F prerelease=false -F body=@notes.md --jq .id)
+          else
+            gh api "$repo/releases/$draft" | jq -e --arg target "$target" '.draft and .target_commitish==$target and .name=="ESPA 0.5.0" and .author.login=="github-actions[bot]"' >/dev/null
+          fi
+          echo "Preparing release $draft"
+          for asset in ESPA-* SHA256SUMS; do
+            hash=$(sha256sum "$asset" | cut -d' ' -f1)
+            present=$(gh api "$repo/releases/$draft/assets" | jq -r --arg file "$asset" '.[] | select(.name==$file) | .digest')
+            if [ "$present" != "sha256:$hash" ]; then
+              test -z "$present"
+              echo "Uploading $asset"
+              curl --silent --show-error --fail-with-body --request POST --upload-file "$asset" \
+                -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/octet-stream" \
+                "https://uploads.github.com/$repo/releases/$draft/assets?name=$asset" > uploaded.json
+              jq -e --arg sha "sha256:$hash" '.digest==$sha and .state=="uploaded"' uploaded.json >/dev/null
+            fi
+          done
+          gh api "$repo/releases/$draft/assets" > assets.json
+          test "$(jq length assets.json)" = 5
+          for asset in ESPA-* SHA256SUMS; do
+            hash=$(sha256sum "$asset" | cut -d' ' -f1)
+            jq -e --arg file "$asset" --arg sha "sha256:$hash" --argjson bytes "$(stat -c %s "$asset")" \
+              'any(.[]; .name==$file and .digest==$sha and .size==$bytes and .state=="uploaded")' assets.json >/dev/null
+          done
+          test "$(gh api "$repo/commits/main" --jq .sha)" = "$target"
+          gh api --method PATCH "$repo/releases/$draft" -F draft=false -F prerelease=false -f make_latest=true -f target_commitish="$target" -F body=@notes.md --jq .html_url
+          test "$(gh api "$repo/commits/$tag" --jq .sha)" = "$target"
+          test "$(gh api "$repo/releases/latest" --jq .tag_name)" = "$tag"
+      - name: Check package formats without running installers
+        shell: bash
+        run: |
+          set -eu
+          file ESPA-*
+          python3 - <<'PY'
+          import pathlib, tarfile, shutil, subprocess, re, collections
+          for path in sorted(pathlib.Path('.').glob('ESPA-*')):
+              names=[]
+              if tarfile.is_tarfile(path):
+                  with tarfile.open(path) as tf:
+                      names = tf.getnames()
+              elif path.suffix == '.exe' and shutil.which('innoextract'):
+                  info = subprocess.run(['innoextract', '--list', str(path)], capture_output=True, text=True, errors='replace')
+                  if info.returncode == 0:
+                      names = info.stdout.splitlines()
+              elif path.suffix == '.dmg' and shutil.which('7z'):
+                  info = subprocess.run(['7z', 'l', '-slt', str(path)], capture_output=True, text=True, errors='replace')
+                  names = [v[7:] for v in info.stdout.splitlines() if v.startswith('Path = ')]
+              if not names:
+                  print(path, 'requires separate platform inspection')
+                  continue
+              categories = dict(license=r'(?i)(license|notice|copying)', probable_config=r'(?i)(?:^|/)(?:\.env|id_rsa|\.git/|Signing\.xcconfig|[^/]+\.(?:p12|p8|pem|key))$', native_source=r'(?i)\.(?:cu|cuh|cc|cpp|metal|swift)$', nested=r'(?i)\.(?:tar|tgz|tar\.gz|zip|whl)$')
+              print(path, 'entries',len(names), {k:sum(bool(re.search(p,n)) for n in names) for k,p in categories.items()})
+          PY
