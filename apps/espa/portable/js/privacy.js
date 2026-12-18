@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Local sensitive information detector — parity with DAPA-main ChatTransferPrivacy.swift.
 // Password values are removed before chat persistence or inference.
 

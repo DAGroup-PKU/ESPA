@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 import { AsyncLocalStorage } from "node:async_hooks";
 
 // Helpers can also run as scheduled jobs. Only traffic caused by this chat is attributed to it.

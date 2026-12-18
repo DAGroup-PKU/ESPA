@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Model Management & Local Compute Port Scheduler View (parity with ModelManagementView.swift & ENGINE_MEMORY.md)
 
 import { escapeHTML } from "../privacy.js";

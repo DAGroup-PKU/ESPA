@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Left Sidebar & Collapsed 62px Avatar Rail (parity with RootView.swift & ConversationListView.swift)
 
 import { renderBotAvatarHTML } from "../avatars.js";

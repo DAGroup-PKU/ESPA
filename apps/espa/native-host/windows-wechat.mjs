@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 import { createHash } from "node:crypto";
 import { currentToolTraffic } from "./tool-traffic.mjs";
 import { runWindows, validWindowsArgs, weChatMessageArgsError } from "./windows-actions.mjs";

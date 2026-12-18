@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 from datetime import datetime, timedelta, timezone
 import hashlib
 from http.server import ThreadingHTTPServer

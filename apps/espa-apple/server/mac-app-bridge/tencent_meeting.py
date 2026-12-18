@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Opt-in Tencent Meeting commands for the DAPA Mac application bridge."""
 from datetime import datetime, timedelta, timezone
 import hashlib

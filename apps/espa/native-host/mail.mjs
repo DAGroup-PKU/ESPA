@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 import { createVault, usesMailSMTP, providerFor, sendMail } from "../../espa-apple/server/espa/mail.mjs";
 
 export function createPortableMail({browser, deliver = sendMail} = {}) {

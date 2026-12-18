@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 import Foundation
 
 /// How the Mac's ESPA server (server/espa/chat.mjs) names and annotates agent steps for the transfer monitor:

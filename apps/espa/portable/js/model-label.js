@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 const profiles = [
   {name:"DeepSeek-V4.1-Flash", size:"748B A16B", release:"1017", official:"FP8",
     detail:"552B 主干 + 196B Engram，预填充激活 8B，解码激活 16B"},

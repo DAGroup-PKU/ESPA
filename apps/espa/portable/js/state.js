@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Reactive client store with localStorage persistence & default demo bootstrap.
 
 import { managedHost } from "./api.js";

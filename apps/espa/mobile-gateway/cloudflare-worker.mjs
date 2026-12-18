@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // The private DAPA_GATEWAY service binding fixes the origin to the Mac gateway.
 export default {
   async fetch(request, env, context) {

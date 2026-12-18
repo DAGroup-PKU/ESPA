@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 import { search, fetchPage } from "../../espa-apple/server/espa/web-tools.mjs";
 import { recordToolTraffic } from "./tool-traffic.mjs";
 

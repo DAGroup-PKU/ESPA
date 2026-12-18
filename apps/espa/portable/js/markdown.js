@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Lightweight safe Markdown + <think> parser with integrated local privacy highlighting.
 
 import { escapeHTML, renderSensitiveHTML } from "./privacy.js";

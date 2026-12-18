@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Sending mail from the user's own webmail in ESPA's Chromium.
 // - The user's account and password, when given in chat, are taken out of the message before the model sees it and
 //   kept only in memory for that conversation (vault). The model asks for a send with mail_send; it never sees or

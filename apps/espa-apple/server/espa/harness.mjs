@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // ESPA agent harness: runs a dedicated, isolated OpenCode 2 server and exposes a small client for it.
 // OpenCode owns the agent loop (tool scheduling, retries, compaction, permissions); ESPA keeps its UI.
 import { spawn } from "node:child_process";

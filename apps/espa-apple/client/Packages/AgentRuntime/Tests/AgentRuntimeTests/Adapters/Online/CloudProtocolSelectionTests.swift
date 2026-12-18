@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 import XCTest
 import LLMCore
 @_spi(AgentRuntime) import AgentContracts

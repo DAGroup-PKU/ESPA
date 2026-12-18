@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Native Bot roster: profiles, sections, ordering, avatars and lifecycle, stored in NativeHost/profiles.
 // Moved unchanged from the v1 Native Host so existing bot data keeps working.
 import { createHash, randomUUID } from "node:crypto";

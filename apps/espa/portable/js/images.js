@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 const imageTypes = new Set(["image/png", "image/jpeg", "image/webp"]);
 const jpegBudget = 112000;
 

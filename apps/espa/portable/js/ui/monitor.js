@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Right-hand Transfer & Resource Monitor (1:1 parity with ChatTransferSummary.swift)
 
 import { escapeHTML, inspectPrivacy, renderSensitiveHTML } from "../privacy.js";

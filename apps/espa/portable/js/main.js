@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // ESPA Cross-Platform Web Entry Point & Event Controller
 
 import { EspaApiClient } from "./api.js";

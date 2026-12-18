@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Explicit mobile sharing lifecycle. No live changes occur on import or status."""
 from __future__ import annotations
 from contextlib import contextmanager

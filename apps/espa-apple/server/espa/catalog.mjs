@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Models ESPA can chat with: the LUMI models the local model manager prepared, plus model downloads and trials.
 import { createHash, createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";

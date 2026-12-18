@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Settings Page (parity with SettingsView.swift + Cross-Platform Backend Connection Config)
 
 import { escapeHTML } from "../privacy.js";

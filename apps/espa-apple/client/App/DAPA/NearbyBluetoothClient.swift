@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 #if os(iOS)
 @preconcurrency import CoreBluetooth
 import DAPACore

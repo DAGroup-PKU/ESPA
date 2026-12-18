@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Fixed app operations only. User data is passed as an AppleEvent argument, never source.
 import Foundation
 import OSAKit

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Explicit host-only Automation consent. Status never asks or reads app contents."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor

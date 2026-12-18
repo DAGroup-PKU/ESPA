@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Booking a Tencent Meeting (腾讯会议) in one tool call (meeting_schedule). The model gives the subject and the times;
 // ESPA shows an editable confirmation card, then fills meeting.tencent.com's "预定会议" form in its own Chromium (the
 // profile keeps the user's login), presses 预定会议 and reads back the meeting number and link. A login (QR scan) is

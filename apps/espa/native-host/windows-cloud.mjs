@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 import { execFile,spawn } from "node:child_process";
 import { once } from "node:events";
 import { existsSync } from "node:fs";

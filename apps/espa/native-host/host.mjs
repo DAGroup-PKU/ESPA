@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 import { withToolTraffic } from "./tool-traffic.mjs";
 import http from "node:http";
 import { execFile } from "node:child_process";

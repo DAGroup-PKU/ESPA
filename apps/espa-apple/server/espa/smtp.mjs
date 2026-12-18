@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Minimal SMTP submission over implicit TLS (port 465), optionally through the Mac's local HTTP proxy (CONNECT).
 // Used for Gmail with a Google app password, the official way for mail clients. No third-party dependencies.
 import net from "node:net";

@@ -1,4 +1,4 @@
-﻿# SPDX-License-Identifier: MIT
+﻿# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 Add-Type -Path (Join-Path $PSScriptRoot 'WeChatWindow.cs')
 function Show-EspaWindow([IntPtr]$handle) {
     if ($handle -eq [IntPtr]::Zero) { return $false }

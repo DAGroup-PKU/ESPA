@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 // Isolated service for the MacNativeToolsTests approval round-trips.
 // The first line is the loopback port for DAPA_LOCAL_ACTION_TEST_PORT in the XCTest process.
