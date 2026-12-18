@@ -67,9 +67,15 @@ The [iPhone source snapshot](#start-iphone) is incomplete. For a desktop install
 
 <a id="start-mac"></a>
 
-[Download ESPA for Apple silicon (DMG)](https://github.com/DAGroup-PKU/ESPA/releases/download/macos-0.4.10.3/OpenESPA-preview-0.4.10.3-macos-arm64-offline.dmg) · [SHA-256](https://github.com/DAGroup-PKU/ESPA/releases/download/macos-0.4.10.3/SHA256SUMS) · [Mac setup](OPENESPA.md#mac-首次启动)
+[Download ESPA for Apple silicon (DMG)](https://github.com/DAGroup-PKU/ESPA/releases/download/macos-0.4.10.3/OpenESPA-preview-0.4.10.3-macos-arm64-offline.dmg) · [SHA-256](https://github.com/DAGroup-PKU/ESPA/releases/download/macos-0.4.10.3/SHA256SUMS)
 
-On a fresh test Mac running macOS 26.2 or later, verify the download, open the disk image and double-click `启动 ESPA.command`. The installer checks the bundled LUMI engine before installing it. No separate Python, GitHub CLI or engine download is needed after you have the DMG. Choose your own local model in ESPA.
+On a fresh Apple silicon Mac running macOS 26.2 or later, save the DMG and `SHA256SUMS` in the same folder. In Terminal, open that folder and verify the download.
+
+```bash
+shasum -a 256 -c SHA256SUMS
+```
+
+When the check reports `OK`, open the disk image and double-click the launcher whose name ends in `ESPA.command`. The installer verifies the bundled LUMI engine. The DMG includes Python and the engine, so installation works offline. Open ESPA and choose a local model.
 
 This preview uses an ad hoc signature and has no Apple notarization. To launch from a checkout, run `./espa` with Python 3.12+ and access to the pinned release assets.
 
