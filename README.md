@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://dagroup-pku.github.io/ESPAxLUMI.github.io/"><img src="assets/readme-nav/project-page.svg" width="124" height="40" alt="Project Page"></a> &nbsp;
   <a href="https://github.com/DAGroup-PKU/ESPA"><img src="assets/readme-nav/github.svg" width="116" height="40" alt="GitHub"></a> &nbsp;
-  <img src="assets/readme-nav/arxiv.svg" width="100" height="40" alt="arXiv (coming soon)" title="Coming soon"> &nbsp;
+  <a href="https://arxiv.org/abs/2612.29160"><img src="assets/readme-nav/arxiv.svg" width="100" height="40" alt="arXiv:2612.29160"></a> &nbsp;
   <img src="assets/readme-nav/hugging-face.svg" width="154" height="40" alt="Hugging Face (coming soon)" title="Coming soon">
 </p>
 
@@ -13,7 +13,7 @@
 
 ## 🔥 News
 
-The ESPAxLUMI technical report and [project page](https://dagroup-pku.github.io/ESPAxLUMI.github.io/) have been released.
+The [ESPAxLUMI technical report](https://arxiv.org/abs/2612.29160) and [project page](https://dagroup-pku.github.io/ESPAxLUMI.github.io/) have been released.
 
 ## 📢 Overview
 
