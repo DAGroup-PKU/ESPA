@@ -60,7 +60,7 @@ Click the preview to watch the 80-second demo. [More use cases on the project pa
 
 **RTX Spark (Windows ARM64)** users can download the [standalone ESPA package](https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10-r2/LUMI-0.4.10-r2-rtx-spark-windows-arm64.tar.gz). The archive includes the workspace, launcher, and native LUMI engine.
 
-For the iPhone frontend, extract the [ESPA source ZIP](https://github.com/DAGroup-PKU/ESPA/archive/refs/heads/main.zip) or clone this repository. While repository access is restricted, sign in with Git Credential Manager or the GitHub CLI before launching.
+The [iPhone source snapshot](#start-iphone) is incomplete. For a desktop installation, use the release for your platform. Downloads from private releases require a GitHub account with repository access.
 
 <details name="quick-start-platform" open>
 <summary><strong>Mac</strong></summary>
@@ -119,13 +119,7 @@ Use the model picker to select a local FTW checkpoint. Tested text models includ
 
 <a id="start-iphone"></a>
 
-Connect your iPhone (iOS 17+, Developer Mode enabled) to an Apple silicon Mac with Xcode 26+, XcodeGen 2.42+, and CMake. On the Mac, prepare and open the Xcode project.
-
-```bash
-bash apps/espa-apple/scripts/prepare-mac.sh apple && open apps/espa-apple/client/DAPA.xcodeproj
-```
-
-In Xcode, choose **DAPA** (the build scheme for ESPA) and your iPhone as the run destination. Under **mobileLLM → Signing & Capabilities**, select your development team. Click **Run** to install and open **ESPA** on your iPhone. Choose a local model or [pair with your Mac workbench](apps/espa-apple/README.en.md#iphone).
+This checkout contains [Apple client code](apps/espa-apple/client) and [iPhone model notes](apps/iphone/docs/MiniCPM-LES.md). It cannot build the iPhone app on its own. The [XcodeGen project](apps/espa-apple/client/project.yml) references four missing local packages (`LLMCore`, `LLMEngineMLX`, `LLMEngineLlama`, and `LLMEngineApple`) and a missing build script, `embed-qwen36-ftw.sh`.
 
 </details>
 
@@ -728,7 +722,7 @@ Prefill and decode throughput are measured in tokens per second. Unless noted, p
 Use ESPA to load a local model, chat, and run assistant tasks. To connect another app to LUMI, use an OpenAI- or Anthropic-compatible client. Available endpoints depend on the model runner.
 
 - [Use the ESPA web app on Linux or Windows](apps/espa/README.md)
-- [Set up ESPA on Mac and iPhone](apps/espa-apple/README.en.md)
+- [Apple workbench and iPhone pairing (0.3.0 preview)](apps/espa-apple/README.en.md)
 - [Serve a model and call the LUMI API](USAGE.md#2-serve-the-checkpoint)
 
 The `LUMI` Python distribution provides the `lumi` and `ft` commands. It imports as `freetoken`. The engine reads settings such as `FREETOKEN_HOST` and `FREETOKEN_PIN_BUDGET_GB` directly. The assistant also has its own settings, such as `LUMI_PA_PORT`.

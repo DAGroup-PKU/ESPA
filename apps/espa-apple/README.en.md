@@ -1,5 +1,3 @@
-<p align="center"><img src="assets/dapa-brand/dapa-wordmark.svg" alt="DAPA" width="260"></p>
-
 # ESPA personal assistant and automation workbench
 
 Tell ESPA what you want to do. The personal assistant (PA) selects the tools, carries out the task, and reports the result. The Mac hosts the models and app connections. Pair an iPhone to follow a task or continue it on the same workbench.
@@ -8,7 +6,7 @@ The **0.3.0 preview** includes a complete workbench installer for Apple silicon 
 
 [Download the 0.3.0 preview](https://github.com/DALYBIGAS/DAPA/releases/tag/v0.3.0-preview.20261117) · [Report an issue](https://github.com/DALYBIGAS/DAPA/issues) · [Contributors](https://github.com/DALYBIGAS/DAPA/graphs/contributors)
 
-[Original guide](README.md)
+> This guide describes the historical 0.3.0 preview. For current packages and source availability, see the [ESPA quick start](../../README.md#quick-start).
 
 ## What the preview can do
 
@@ -23,12 +21,6 @@ The **0.3.0 preview** includes a complete workbench installer for Apple silicon 
 | Continue on iPhone | Paired devices share the server-side assistant, conversations, and tasks. Offline conversations and credentials stay on the device. |
 
 This preview is intended for private, personal deployments. ESPA asks you to resolve account, recipient, time, and permission choices. It marks actions as completed only after a tool reports success. Drafts and failed requests retain their own status.
-
-## Interface preview
-
-<p align="center"><img src="docs/screenshots/iphone-cloud-models.png" width="290" alt="Cloud model selection in ESPA on the iPhone simulator"></p>
-
-*The iPhone simulator shows model selection by provider. Keys are stored on the user's device. The screenshot uses test data.*
 
 ## Install and run
 
@@ -47,7 +39,7 @@ A new workbench has its own local data directory. If ESPA is already running, th
 
 On the Mac, open **Connect iPhone**, follow the prompts to enable private HTTPS on Tailscale, and generate a pairing code. Join the same tailnet on the iPhone, open the invitation, and enter the code. While the Mac is running, both devices share the workbench, assistant, conversations, and task history. Revoke paired devices on the Mac.
 
-Use `DAPA-0.3.0-iPhone-Simulator-arm64.zip` with the Xcode simulator. The project tested installation on a physical iPhone with development signing. Public distribution requires Apple distribution signing and TestFlight or the App Store. [Release verification record](RELEASE-AUDIT.json)
+Use `DAPA-0.3.0-iPhone-Simulator-arm64.zip` with the Xcode simulator. The project tested installation on a physical iPhone with development signing. Public distribution requires Apple distribution signing and TestFlight or the App Store.
 
 ### Upgrade an existing installation
 
@@ -59,11 +51,11 @@ Choose a provider in the workbench model settings, then select a model available
 
 Download a local model from the library or select existing GGUF weights. The native assistant can also load a complete MLX model directory. Serving that directory over HTTP requires a separate runtime. The interface reports download progress and errors and enables a model once its weights are ready.
 
-The local embedding provider checks the actual embedding model. Project tests covered local embedding, encrypted PostgreSQL storage, recall across turns, isolation by user and session, and clearing history. Exact vector search runs within database partitions and targets personal-scale memory. [Vector memory details](docs/VECTOR_MEMORY.md)
+The local embedding provider checks the actual embedding model. Project tests covered local embedding, encrypted PostgreSQL storage, recall across turns, isolation by user and session, and clearing history. Exact vector search runs within database partitions and targets personal-scale memory.
 
 ## Demo tasks
 
-Connect the relevant app and grant its permissions before sending or writing anything. The [weekend shopping walkthrough](docs/ONE_STOP_DEMO.md) shows how to record a request on iPhone and verify the result on Mac.
+Connect the relevant app and grant its permissions before sending or writing anything.
 
 | Ask the assistant | Connection | Verify the result |
 | --- | --- | --- |
@@ -78,22 +70,13 @@ WeChat, Zoom, and Tencent Meeting can use authorized desktop controls. Compatibi
 ## Data and permissions
 
 - Local embedding sends text to the local model you selected. Requests reach a cloud service only when you explicitly configure it.
-- Model and app credentials use secure storage. Releases and source exclude keys, private configuration, chat data, and model weights.
+- Configure your own credentials locally. Keep keys, signing files, and personal data out of the repository.
 - Mac host actions require an identity paired with the private deployment. App connections are scoped to the workspace.
 - The native offline assistant keeps messages, files, memories, and credentials separate from the service workbench.
 
 ## Development and verification
 
-Run these commands from the ESPAxLUMI repository root. The current Mac source builds `dist/ESPA.app` and the pairing tools. The 0.3.0 links above lead to the original ESPA preview. The client and server retain their respective licenses. Native builds require full Xcode and its tools. Server-image builds require Docker and Python 3. The server builder verifies the pinned official base image, freezes the source used for the build, and records its hash and the image ID. Deploying the resulting image is a separate step.
-
-```bash
-cd apps/espa-apple
-bash scripts/build-mac.sh
-# To build the server image locally:
-bash scripts/build-dapa-server.sh
-```
-
-The first build needs network access to fetch missing dependencies. If the base image is already present, use `--offline` for the server build. Use `--check` to check prerequisites.
+This source snapshot omits the preview build scripts and several local Swift packages. See [iPhone source availability](../../README.md#start-iphone) before trying to build the client.
 
 The preview's verification covered model settings, MCP image transport, permissions and workspace isolation with signed sessions, recall using a real embedding model and encrypted database, and Mac and iPhone compilation. Physical-device acceptance and delivery to real contacts require separate evidence. Consult the release records for the build and demo results.
 
