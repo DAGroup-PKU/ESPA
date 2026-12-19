@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="138" height="40" viewBox="0 0 138 40" role="img">
+  <title>Download ESPA</title>
+  <rect width="138" height="40" rx="20" fill="#0b7569"/>
+  <path transform="translate(20 12)" d="M8 1v9m-4-4 4 4 4-4M1.5 10v3a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-3" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="44" y="25" font-family="system-ui, sans-serif" font-size="14" font-weight="600" fill="#fff">Download</text>
+</svg>
