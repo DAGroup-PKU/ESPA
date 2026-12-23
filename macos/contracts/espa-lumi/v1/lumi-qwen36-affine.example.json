@@ -1,0 +1,14 @@
+{
+  "packageAPI": 1,
+  "id": "lumi-qwen36-affine",
+  "version": "1.0.0",
+  "platform": "macos-arm64",
+  "files": [
+    {
+      "path": "lib/qwen36-affine.dylib",
+      "bytes": 29,
+      "sha256": "5df6c4386d44af71c0377d4b09cd6a17df11dcb274a95066ec582197dbdf5cb8",
+      "executable": true
+    }
+  ]
+}

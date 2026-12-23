@@ -14,6 +14,8 @@
 
 ## 🔥 News
 
+**ESPA for Mac 2.3.0 release candidate** [Build the Mac client from source](macos/README.md) or review the [model installation protocol](macos/docs/espa-lumi-contract-v1.md). LUMI accelerators and model weights are separate downloads.
+
 The [ESPAxLUMI technical report](https://arxiv.org/abs/2612.29160) and [project page](https://dagroup-pku.github.io/ESPAxLUMI.github.io/) have been released.
 
 ## 📢 Overview

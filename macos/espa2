@@ -1,0 +1,17 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+set -eu
+cd "$(dirname "$0")"
+# Finder does not inherit the interactive shell's Homebrew tools.
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+if [ -d .git ] && [ -n "${CODEX_THREAD_ID:-}" ] && [ -f scripts/dev_workspace.py ]; then
+    python3 -IB scripts/dev_workspace.py guard
+fi
+if [ -f .git ] && [ -f scripts/dev_workspace.py ]; then
+    if [ "$#" = 1 ] && [ "$1" = check ]; then
+        exec python3 -IB scripts/dev_workspace.py host
+    fi
+    echo "Linked development checkout: use ./espa2 check here. Run the signed app from the integration checkout." >&2
+    exit 2
+fi
+exec python3 -IB scripts/espa2_runtime.py "$@"

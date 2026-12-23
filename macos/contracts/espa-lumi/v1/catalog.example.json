@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "revision": 7,
+  "platform": "macos-arm64",
+  "packageAPI": 1,
+  "testOnly": true,
+  "components": [
+    {
+      "id": "lumi-core",
+      "version": "1.0.0",
+      "tag": "fixture-only",
+      "asset": "lumi-core-macos-arm64.tar.gz",
+      "bytes": 123,
+      "expandedBytes": 22,
+      "sha256": "92544b9e270beaa5ad53e8d2c0a8361fc5376513e68129b6028b05976d869d98",
+      "manifestSha256": "007778824d5406cbd5504f69cd6868eadf2fafe0cc26ed91b4163fec3bca5a12",
+      "requires": []
+    },
+    {
+      "id": "lumi-qwen36-affine",
+      "version": "1.0.0",
+      "tag": "fixture-only",
+      "asset": "lumi-qwen36-affine-macos-arm64.tar.gz",
+      "bytes": 123,
+      "expandedBytes": 29,
+      "sha256": "646ed5f7f2b9a00afdc8490597c9242a9a5ec312334a883d3eded6355e449ea8",
+      "manifestSha256": "77a3be4dfd32dafc4ab5805529e65aee9e9ed2a18f7aa9c98c21a79ca742522d",
+      "requires": [
+        {
+          "id": "lumi-core",
+          "version": "1.0.0"
+        }
+      ]
+    },
+    {
+      "id": "lumi-qwen38-gsqrco",
+      "version": "1.0.0",
+      "tag": "fixture-only",
+      "asset": "lumi-qwen38-gsqrco-macos-arm64.tar.gz",
+      "bytes": 123,
+      "expandedBytes": 29,
+      "sha256": "c009adc86e0826d02403f6b866239beef05a5762a6085caab1bb3985e24b9661",
+      "manifestSha256": "2e2692c6355855fa0d1e54da2abccdd2446738c01c9fdb9f9f074458450cd1da",
+      "requires": [
+        {
+          "id": "lumi-core",
+          "version": "1.0.0"
+        }
+      ]
+    }
+  ],
+  "weights": [
+    {
+      "weightsId": "qwen36-mlx-affine-4bit",
+      "format": "SafeTensors",
+      "precision": "MLX Affine 4-bit",
+      "repo": "fixture-only/mock-36",
+      "revision": "3636363636363636363636363636363636363636",
+      "files": [
+        {
+          "path": "config.json",
+          "bytes": 17,
+          "sha256": "bc5992d75dcee43e4b429ceaa8f1cbe3aabdcfc33ca3c62bee3eda6c63d386ec"
+        },
+        {
+          "path": "tokenizer.json",
+          "bytes": 20,
+          "sha256": "ae05cb26cf985002433fe95c841a51cc705a9b1be39405e80c15d7c2b6b60f7f"
+        },
+        {
+          "path": "model.safetensors.index.json",
+          "bytes": 34,
+          "sha256": "67c216eb489c9ca048325293352c0cedc08af410120b2aeb4107fb4e0c5da537"
+        },
+        {
+          "path": "model-00001-of-00004.safetensors",
+          "bytes": 38,
+          "sha256": "a5d8b60f275a3390688034dd84bbf80ff56babc02596b6e981a75ac1307a8730"
+        },
+        {
+          "path": "model-00002-of-00004.safetensors",
+          "bytes": 38,
+          "sha256": "f36ac999d7f835ef615441c7080149fb1cad14eb4181f66a2079a2069a57b946"
+        },
+        {
+          "path": "model-00003-of-00004.safetensors",
+          "bytes": 38,
+          "sha256": "8d5c3a3b0b9bc13714c0e3948a2e77071940bc2096dede5d7248023e14291019"
+        },
+        {
+          "path": "model-00004-of-00004.safetensors",
+          "bytes": 38,
+          "sha256": "5fe360f9afde50d0ab159f2c5412992d5d0861fd7e6f5a8e197da5dbc26808d1"
+        }
+      ]
+    },
+    {
+      "weightsId": "qwen38-gsq-rco-q2-0",
+      "format": "GGUF",
+      "precision": "GSQ-RCO Q2_0",
+      "repo": "fixture-only/mock-38",
+      "revision": "3838383838383838383838383838383838383838",
+      "files": [
+        {
+          "path": "Q2_0/mock-main.gguf",
+          "bytes": 25,
+          "sha256": "9a0c26b0e07d5e7113eb0b6e69b72f4972d79be96029fe8a36bf96564eaddaa3"
+        },
+        {
+          "path": "Q2_0/mock-ple.gguf",
+          "bytes": 24,
+          "sha256": "ca71f3f28264e733dbd153e1302e688f4eb582681b72666a2df59f37d50bfbfb"
+        }
+      ]
+    }
+  ],
+  "combinations": [
+    {
+      "combinationId": "qwen36-affine-mac-001",
+      "variantId": "qwen36-35b-a3b-4bit",
+      "displayName": "Fixture qwen36-35b-a3b-4bit",
+      "weightsId": "qwen36-mlx-affine-4bit",
+      "runnerId": "qwen36-affine",
+      "minMacOS": "26.2.0",
+      "minMemoryBytes": 8589934592,
+      "components": [
+        {
+          "id": "lumi-core",
+          "version": "1.0.0"
+        },
+        {
+          "id": "lumi-qwen36-affine",
+          "version": "1.0.0"
+        }
+      ]
+    },
+    {
+      "combinationId": "qwen38-gsqrco-mac-001",
+      "variantId": "qwen38-flash-next-q2",
+      "displayName": "Fixture qwen38-flash-next-q2",
+      "weightsId": "qwen38-gsq-rco-q2-0",
+      "runnerId": "qwen38-gsqrco",
+      "minMacOS": "26.2.0",
+      "minMemoryBytes": 8589934592,
+      "components": [
+        {
+          "id": "lumi-core",
+          "version": "1.0.0"
+        },
+        {
+          "id": "lumi-qwen38-gsqrco",
+          "version": "1.0.0"
+        }
+      ]
+    }
+  ]
+}
