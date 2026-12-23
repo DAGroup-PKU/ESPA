@@ -1,0 +1,149 @@
+{
+  "version": "0.1.16",
+  "channel": "preview",
+  "architecture": "macOS arm64",
+  "requiresBundledCore": "0.1.16",
+  "revision": 20,
+  "accelerators": [
+    {
+      "model": "DeepSeek V4 Flash 0731 · MXFP4",
+      "archive": "lumi-deepseek-v4-flash-0.1.16-macos-arm64.tar.gz",
+      "bytes": 196682162,
+      "sha256": "91cac3c1d07033d4b6244dc049e56374516efd79455895cecda3dcead8e55bfa",
+      "minMacOS": "26.2.0",
+      "minMemoryGiB": 128,
+      "folder": "DeepSeek-V4-Flash-0731",
+      "url": "https://huggingface.co/buckets/DAGroup-PKU/LUMI-engines/resolve/macOS/DeepSeek-V4-Flash-0731/lumi-deepseek-v4-flash-0.1.16-macos-arm64.tar.gz"
+    },
+    {
+      "model": "DeepSeek V4 Flash 0731 · AWQ 2/3/8-bit",
+      "archive": "lumi-deepseek-v4-flash-awq-0.1.16-macos-arm64.tar.gz",
+      "bytes": 200678909,
+      "sha256": "2e2061e5446ebe97c11553925e1c6e33c612096067a172c390d2f5c1442b28da",
+      "minMacOS": "26.2.0",
+      "minMemoryGiB": 128,
+      "folder": "DeepSeek-V4-Flash-0731",
+      "url": "https://huggingface.co/buckets/DAGroup-PKU/LUMI-engines/resolve/macOS/DeepSeek-V4-Flash-0731/lumi-deepseek-v4-flash-awq-0.1.16-macos-arm64.tar.gz"
+    },
+    {
+      "model": "DeepSeek V4 Pro · MXFP4",
+      "archive": "lumi-deepseek-v4-pro-0.1.16-macos-arm64.tar.gz",
+      "bytes": 196687671,
+      "sha256": "9a13e60a04d0231473330b96b890e46f009567082854e6b96551382182468a6f",
+      "minMacOS": "26.2.0",
+      "minMemoryGiB": 128,
+      "folder": "DeepSeek-V4-Pro",
+      "url": "https://huggingface.co/buckets/DAGroup-PKU/LUMI-engines/resolve/macOS/DeepSeek-V4-Pro/lumi-deepseek-v4-pro-0.1.16-macos-arm64.tar.gz"
+    },
+    {
+      "model": "DeepSeek V4.1 Flash 1017 · MXFP4",
+      "archive": "lumi-deepseek-v41-flash-0.1.16-macos-arm64.tar.gz",
+      "bytes": 196401146,
+      "sha256": "bc2956a571885998be744ed4ad018d117354043f6b37e48a65490cf78bd52d1e",
+      "minMacOS": "26.2.0",
+      "minMemoryGiB": 192,
+      "folder": "DeepSeek-V4.1-Flash-1017",
+      "url": "https://huggingface.co/buckets/DAGroup-PKU/LUMI-engines/resolve/macOS/DeepSeek-V4.1-Flash-1017/lumi-deepseek-v41-flash-0.1.16-macos-arm64.tar.gz"
+    },
+    {
+      "model": "DeepSeek V4.1 Flash 1017 · GSQ-RCO IQ2_XXS",
+      "archive": "lumi-deepseek-v41-flash-iq2-0.1.16-macos-arm64.tar.gz",
+      "bytes": 36105899,
+      "sha256": "d06e878649bc57dcc23ef8d5cf7f38b901f61fe20bd3b89fc684cdf8b274f386",
+      "minMacOS": "26.2.0",
+      "minMemoryGiB": 128,
+      "folder": "DeepSeek-V4.1-Flash-1017",
+      "url": "https://huggingface.co/buckets/DAGroup-PKU/LUMI-engines/resolve/macOS/DeepSeek-V4.1-Flash-1017/lumi-deepseek-v41-flash-iq2-0.1.16-macos-arm64.tar.gz"
+    },
+    {
+      "model": "GLM-5.3 · FP8",
+      "archive": "lumi-glm53-fp8-0.1.16-macos-arm64.tar.gz",
+      "bytes": 194160576,
+      "sha256": "8c53f2968edfe9c6ce45a7ebcaebf56e9c38ca820844c7513d0900d76e8c0027",
+      "minMacOS": "26.2.0",
+      "minMemoryGiB": 128,
+      "folder": "GLM-5.3",
+      "url": "https://huggingface.co/buckets/DAGroup-PKU/LUMI-engines/resolve/macOS/GLM-5.3/lumi-glm53-fp8-0.1.16-macos-arm64.tar.gz"
+    },
+    {
+      "model": "GLM-5.3 · Routed Q2_K GGUF",
+      "archive": "lumi-glm53-gguf-0.1.16-macos-arm64.tar.gz",
+      "bytes": 197531677,
+      "sha256": "883dd75ca2a3d50f27b8a3a20541b269b92d4d82a415c04c0c3f69f9f368f997",
+      "minMacOS": "26.2.0",
+      "minMemoryGiB": 128,
+      "folder": "GLM-5.3",
+      "url": "https://huggingface.co/buckets/DAGroup-PKU/LUMI-engines/resolve/macOS/GLM-5.3/lumi-glm53-gguf-0.1.16-macos-arm64.tar.gz"
+    },
+    {
+      "model": "GLM-5.3 Flash · FP8",
+      "archive": "lumi-glm53-flash-fp8-0.1.16-macos-arm64.tar.gz",
+      "bytes": 193766397,
+      "sha256": "acc3d96ba6ce99965f84409d4453a7051f23c0ddf7fd930a19fb7ffab4cd73ab",
+      "minMacOS": "26.2.0",
+      "minMemoryGiB": 128,
+      "folder": "GLM-5.3-Flash",
+      "url": "https://huggingface.co/buckets/DAGroup-PKU/LUMI-engines/resolve/macOS/GLM-5.3-Flash/lumi-glm53-flash-fp8-0.1.16-macos-arm64.tar.gz"
+    },
+    {
+      "model": "GLM-5.3 Flash · Mixed Q2 GGUF",
+      "archive": "lumi-glm53-flash-gguf-0.1.16-macos-arm64.tar.gz",
+      "bytes": 197712516,
+      "sha256": "ca7d5b9098ce564659ff1776b94ae0a158cd9d933051afed4b72014ed77b24cb",
+      "minMacOS": "26.2.0",
+      "minMemoryGiB": 192,
+      "folder": "GLM-5.3-Flash",
+      "url": "https://huggingface.co/buckets/DAGroup-PKU/LUMI-engines/resolve/macOS/GLM-5.3-Flash/lumi-glm53-flash-gguf-0.1.16-macos-arm64.tar.gz"
+    },
+    {
+      "model": "Muse Spark Open 816B-A42B · NVFP4",
+      "archive": "lumi-muse-spark-nvfp4-0.1.16-macos-arm64.tar.gz",
+      "bytes": 193341001,
+      "sha256": "1f8769b005cd115e7771d50ec5b2a9e534bdd5c577c179d1488ccb7d0c4c3a2b",
+      "minMacOS": "26.2.0",
+      "minMemoryGiB": 128,
+      "folder": "Muse-Spark-Open-816B-A42B",
+      "url": "https://huggingface.co/buckets/DAGroup-PKU/LUMI-engines/resolve/macOS/Muse-Spark-Open-816B-A42B/lumi-muse-spark-nvfp4-0.1.16-macos-arm64.tar.gz"
+    },
+    {
+      "model": "Qwen3.6 · 35B-A3B · 4-bit",
+      "archive": "lumi-qwen36-affine-0.1.16-macos-arm64.tar.gz",
+      "bytes": 193361917,
+      "sha256": "0bb527f70573e941be94bfa55976dcfdba599a10c0039e00fbc55f8b496f56a5",
+      "minMacOS": "26.2.0",
+      "minMemoryGiB": 48,
+      "folder": "Qwen3.6-35B-A3B",
+      "url": "https://huggingface.co/buckets/DAGroup-PKU/LUMI-engines/resolve/macOS/Qwen3.6-35B-A3B/lumi-qwen36-affine-0.1.16-macos-arm64.tar.gz"
+    },
+    {
+      "model": "Qwen3.6 35B-A3B · BF16",
+      "archive": "lumi-qwen36-bf16-0.1.16-macos-arm64.tar.gz",
+      "bytes": 193311628,
+      "sha256": "e53ff5f13187b17b56dd9c3d2aafa40717ba594dd39178f26871e2eaa2f498a3",
+      "minMacOS": "26.2.0",
+      "minMemoryGiB": 128,
+      "folder": "Qwen3.6-35B-A3B",
+      "url": "https://huggingface.co/buckets/DAGroup-PKU/LUMI-engines/resolve/macOS/Qwen3.6-35B-A3B/lumi-qwen36-bf16-0.1.16-macos-arm64.tar.gz"
+    },
+    {
+      "model": "Qwen3.8 Flash-Next · BF16",
+      "archive": "lumi-qwen38-bf16-0.1.16-macos-arm64.tar.gz",
+      "bytes": 194073212,
+      "sha256": "92fcf5a4f533b72703a26609a9519802dd816884810defb24838010f92a756a6",
+      "minMacOS": "26.2.0",
+      "minMemoryGiB": 128,
+      "folder": "Qwen3.8-Flash-Next",
+      "url": "https://huggingface.co/buckets/DAGroup-PKU/LUMI-engines/resolve/macOS/Qwen3.8-Flash-Next/lumi-qwen38-bf16-0.1.16-macos-arm64.tar.gz"
+    },
+    {
+      "model": "Qwen3.8 Flash-Next · GSQ-RCO Q2_0",
+      "archive": "lumi-qwen38-gsqrco-0.1.16-macos-arm64.tar.gz",
+      "bytes": 48196322,
+      "sha256": "b80935f610e4414f6c2e5f6c5d2c1f4630ede69683f31b66e08d94f0d6f42dc1",
+      "minMacOS": "26.2.0",
+      "minMemoryGiB": 128,
+      "folder": "Qwen3.8-Flash-Next",
+      "url": "https://huggingface.co/buckets/DAGroup-PKU/LUMI-engines/resolve/macOS/Qwen3.8-Flash-Next/lumi-qwen38-gsqrco-0.1.16-macos-arm64.tar.gz"
+    }
+  ]
+}
