@@ -48,7 +48,7 @@ final class NativeHostClient {
     private var requestedLauncher = false
 
     static func packagedLauncher(for url: URL) -> URL? {
-        let suffix = ["Contents", "Helpers", "ESPA2-Dev.app"]
+        let suffix = ["Contents", "Helpers", "ESPA.app"]
         guard url.pathComponents.suffix(suffix.count).elementsEqual(suffix) else { return nil }
         let owner = url.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         return owner.pathExtension == "app" ? owner : nil

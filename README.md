@@ -14,7 +14,7 @@
 
 ## 🔥 News
 
-**ESPA for Mac 2.3.0 release candidate** [Build the Mac client from source](macos/README.md) or review the [model installation protocol](macos/docs/espa-lumi-contract-v1.md). LUMI accelerators and model weights are separate downloads.
+**[ESPA 0.5.1 — macOS Update](https://github.com/DAGroup-PKU/ESPA/releases/tag/0.5.1)** brings ESPA for Mac 2.3.0 (Build 32) to Apple silicon. It includes LUMI Core 0.1.16, a local model library and automatic context management for long conversations. [Download the DMG](https://github.com/DAGroup-PKU/ESPA/releases/download/0.5.1/ESPA-2.3.0-32-macOS-arm64.dmg) or [get the App ZIP](https://github.com/DAGroup-PKU/ESPA/releases/download/0.5.1/ESPA-2.3.0-32-macOS-arm64.zip). Windows, Linux and RTX Spark keep their existing builds.
 
 The [ESPAxLUMI technical report](https://arxiv.org/abs/2612.29160) and [project page](https://dagroup-pku.github.io/ESPAxLUMI.github.io/) have been released.
 
@@ -63,24 +63,35 @@ Click the preview to watch the 80-second demo. [More use cases on the project pa
 
 **RTX Spark (Windows ARM64)** users can download the [standalone ESPA package](https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10-r2/LUMI-0.4.10-r2-rtx-spark-windows-arm64.tar.gz). The archive includes the workspace, launcher, and native LUMI engine.
 
-The [iPhone source snapshot](#start-iphone) is incomplete. For a desktop installation, use the release for your platform. Downloads from private releases require a GitHub account with repository access.
+The [iPhone source snapshot](#start-iphone) is incomplete. For desktop installation, use the package for your platform below.
 
 <details name="quick-start-platform" open>
 <summary><strong>Mac</strong></summary>
 
 <a id="start-mac"></a>
 
-[Download ESPA for Apple silicon (DMG)](https://github.com/DAGroup-PKU/ESPA/releases/download/macos-0.4.10.3/OpenESPA-preview-0.4.10.3-macos-arm64-offline.dmg) · [SHA-256](https://github.com/DAGroup-PKU/ESPA/releases/download/macos-0.4.10.3/SHA256SUMS)
+**ESPA for Mac 2.3.0 · Build 32** requires an Apple silicon Mac running macOS 26.2 or later.
 
-On a fresh Apple silicon Mac running macOS 26.2 or later, save the DMG and `SHA256SUMS` in the same folder. In Terminal, open that folder and verify the download.
+[DMG · 252 MB](https://github.com/DAGroup-PKU/ESPA/releases/download/0.5.1/ESPA-2.3.0-32-macOS-arm64.dmg) · [App ZIP · 234 MB](https://github.com/DAGroup-PKU/ESPA/releases/download/0.5.1/ESPA-2.3.0-32-macOS-arm64.zip) · [SHA-256 checksums](https://github.com/DAGroup-PKU/ESPA/releases/download/0.5.1/SHA256SUMS) · [Mac source ZIP](https://github.com/DAGroup-PKU/ESPA/releases/download/0.5.1/ESPA-2.3.0-32-Mac-source.zip)
+
+1. Choose **either the DMG or the App ZIP**. Open the disk image or extract the ZIP, then drag **ESPA.app** into Applications. If you have an older app with the same name, keep a copy before replacing it.
+2. In ESPA, open **Models → Local Model Library**. Match your model and weight format. Select **安装加速包** (Install Accelerator) and choose [GitHub](https://github.com/DAGroup-PKU/ESPA/releases/tag/lumi-macos-0.1.16) or [Hugging Face](https://huggingface.co/buckets/DAGroup-PKU/LUMI-engines/tree/macOS).
+3. Select your local weights folder and wait for verification. Select **用于聊天** (For chat). Download model weights separately. If you only use an API model, skip steps 2 and 3 and configure the service under **Models**.
+
+**Local models.** The app includes LUMI Core 0.1.16. Its [14 model accelerators](https://github.com/DAGroup-PKU/ESPA/releases/tag/lumi-macos-0.1.16) are distributed separately. Install only the one that matches your weights. The minimum memory for Qwen3.6 35B-A3B 4-bit is 48 GiB. Other variants require 128 or 192 GiB. Build 32 reuses the profile from Builds 30 and 31. If upgrading from Build 29, select your local weights again.
+
+**First launch.** This build uses ad hoc signing and has no Developer ID signature or Apple notarization. macOS may block the first launch. [About macOS security alerts](https://support.apple.com/en-us/102445)
+
+To verify a download, save `SHA256SUMS` in the same folder, open Terminal there and run the command for the file you downloaded. Check that it reports `OK`.
 
 ```bash
-shasum -a 256 -c SHA256SUMS
+# DMG
+grep -F '  ESPA-2.3.0-32-macOS-arm64.dmg' SHA256SUMS | shasum -a 256 -c -
+# App ZIP
+grep -F '  ESPA-2.3.0-32-macOS-arm64.zip' SHA256SUMS | shasum -a 256 -c -
 ```
 
-When the check reports `OK`, open the disk image and double-click the launcher whose name ends in `ESPA.command`. The installer verifies the bundled LUMI engine. The DMG includes Python and the engine, so installation works offline. Open ESPA and choose a local model.
-
-This preview uses an ad hoc signature and has no Apple notarization. To launch from a checkout, run `./espa` with Python 3.12+ and access to the pinned release assets.
+[Build the Mac client from source](macos/README.md) · [Model installation protocol](macos/docs/espa-lumi-contract-v1.md) · [Third-party notices](macos/apps/espa-apple/THIRD_PARTY.md)
 
 </details>
 
@@ -299,7 +310,7 @@ A ✓ marks a device that can run the model locally at that precision. Devices a
 <details>
 <summary><strong>Hardware, storage, and checkpoint notes</strong></summary>
 
-**Hardware.** The Linux and Windows columns cover GeForce RTX 30, 40, and 50 series GPUs on x86-64 Linux or x64 Windows 10 22H2 / 11. The split LUMI installer requires macOS 26.2+ on Apple silicon. iPhones require iOS 17+. RTX Spark N1X uses native Windows 11 ARM64 and 32 GiB unified memory. The [Windows guide](docs/windows.md), [Mac runner matrix](engines/mac/README.md#mac-model-support-matrix), and [iPhone compatibility guide](apps/iphone/docs/Compatibility.md) describe the tested configurations.
+**Hardware.** The Linux and Windows columns cover GeForce RTX 30, 40, and 50 series GPUs on x86-64 Linux or x64 Windows 10 22H2 / 11. ESPA for Mac requires macOS 26.2+ on Apple silicon. iPhones require iOS 17+. RTX Spark N1X uses native Windows 11 ARM64 and 32 GiB unified memory. The [Windows guide](docs/windows.md), [Mac runner matrix](engines/mac/README.md#mac-model-support-matrix), and [iPhone compatibility guide](apps/iphone/docs/Compatibility.md) describe the tested configurations.
 
 **Storage.** For NVIDIA checkpoints, these estimates include both the download and FTW conversion on the same disk. An existing FTW checkpoint loads directly.
 
@@ -730,6 +741,7 @@ Prefill and decode throughput are measured in tokens per second. Unless noted, p
 
 Use ESPA to load a local model, chat, and run assistant tasks. To connect another app to LUMI, use an OpenAI- or Anthropic-compatible client. Available endpoints depend on the model runner.
 
+- [Install ESPA for Mac](#start-mac) or [build the Mac client](macos/README.md)
 - [Use the ESPA web app on Linux or Windows](apps/espa/README.md)
 - [Apple workbench and iPhone pairing (0.3.0 preview)](apps/espa-apple/README.en.md)
 - [Serve a model and call the LUMI API](USAGE.md#2-serve-the-checkpoint)

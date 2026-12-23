@@ -55,7 +55,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: app.espa2.dev
         "PRODUCT_BUNDLE_IDENTIFIER[sdk=macosx*]": app.espa2.build
         PRODUCT_NAME: DAPA
-        "PRODUCT_NAME[sdk=macosx*]": ESPA2-Dev
+        "PRODUCT_NAME[sdk=macosx*]": ESPA
         PRODUCT_MODULE_NAME: mobileLLM
         EXECUTABLE_NAME: mobileLLM
         SWIFT_VERSION: "6.0"
@@ -67,12 +67,12 @@ targets:
           - "@executable_path/Frameworks"
           - "@executable_path/../Frameworks"
         MARKETING_VERSION: "2.3.0"
-        CURRENT_PROJECT_VERSION: "31"
-        "CURRENT_PROJECT_VERSION[sdk=macosx*]": "31"
+        CURRENT_PROJECT_VERSION: "32"
+        "CURRENT_PROJECT_VERSION[sdk=macosx*]": "32"
         # App Store submission: declares no non-exempt encryption, so it skips the export-compliance prompt.
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
-        INFOPLIST_KEY_CFBundleDisplayName: ESPA 2 Dev
-        INFOPLIST_KEY_CFBundleName: ESPA2-Dev
+        INFOPLIST_KEY_CFBundleDisplayName: ESPA
+        INFOPLIST_KEY_CFBundleName: ESPA
         INFOPLIST_KEY_LSApplicationCategoryType: "public.app-category.productivity"
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphone*]": YES

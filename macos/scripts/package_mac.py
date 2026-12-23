@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Assemble the ESPA 2 Mac base app without private LUMI manager or runner sources."""
+"""Assemble the ESPA Mac base app without private LUMI manager or runner sources."""
 import argparse
 import hashlib
 import json
@@ -14,10 +14,11 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 APPLE = ROOT / "apps/espa-apple"
 CLIENT = APPLE / "dist/ESPA2-Dev.app"
-NAME = "ESPA 2.app"
+PRODUCT_NAME = "ESPA"
+NAME = f"{PRODUCT_NAME}.app"
 VERSION = "2.3.0"
-BUILD = "31"
-STEM = f"ESPA2-{VERSION}-arm64"
+BUILD = "32"
+STEM = f"{PRODUCT_NAME}-{VERSION}-{BUILD}-macOS-arm64"
 RUNTIME_DIRS = ("server/espa", "server/shared",
                 "macos/agent", "macos/tools", "macos/lumi")
 STATIC = ("LICENSE-OpenCode.txt", "croner-LICENSE", "LUMI-FTW-LICENSE.txt", "SKILL.md")
@@ -145,7 +146,8 @@ def sign_client(client, signing, *, expected="app.espa2.build"):
             or data.get("CFBundleURLTypes")):
         raise ValueError("Wrong client")
     data.update(CFBundleIdentifier="app.espa2.dev", CFBundleShortVersionString=VERSION,
-                CFBundleVersion=BUILD, CFBundleDisplayName="ESPA 2", ESPASessionSMTP=True)
+                CFBundleVersion=BUILD, CFBundleName=PRODUCT_NAME, CFBundleDisplayName=PRODUCT_NAME,
+                ESPASessionSMTP=True)
     ent = plistlib.loads(subprocess.check_output(
         ["/usr/bin/codesign", "-d", "--entitlements", "-", "--xml", client], stderr=subprocess.DEVNULL))
     ent.pop("com.apple.security.get-task-allow", None)
@@ -172,7 +174,7 @@ def assemble(folder, source, signing, *, delivery=None):
     contents = app / "Contents"
     resources = contents / "Resources"
     executable = contents / "MacOS/ESPA2Launcher"
-    client = contents / "Helpers/ESPA2-Dev.app"
+    client = contents / "Helpers" / NAME
     executable.parent.mkdir(parents=True)
     resources.mkdir()
     run("/usr/bin/ditto", "--noextattr", source, client)
@@ -190,7 +192,8 @@ def assemble(folder, source, signing, *, delivery=None):
     sign(helper)
     copy_runtime(resources / "Runtime", delivery=delivery)
     shutil.copyfile(client / "Contents/Resources/AppIcon.icns", resources / "AppIcon.icns")
-    meta = dict(CFBundleIdentifier="app.espa2.launcher", CFBundleName="ESPA 2", CFBundleIconFile="AppIcon",
+    meta = dict(CFBundleIdentifier="app.espa2.launcher", CFBundleName=PRODUCT_NAME,
+                CFBundleDisplayName=PRODUCT_NAME, CFBundleIconFile="AppIcon",
                 CFBundleExecutable=executable.name, CFBundlePackageType="APPL", LSUIElement=True,
                 CFBundleShortVersionString=VERSION, CFBundleVersion=BUILD, LSMinimumSystemVersion="14.0")
     (contents / "Info.plist").write_bytes(plistlib.dumps(meta))
@@ -211,7 +214,7 @@ def package(output, signing, *, delivery=None):
         disk = release / (STEM + ".dmg")
         archive = release / (STEM + ".zip")
         run("/usr/bin/ditto", "-c", "-k", "--keepParent", app, archive)
-        run("/usr/bin/hdiutil", "create", "-quiet", "-fs", "HFS+", "-volname", "ESPA 2",
+        run("/usr/bin/hdiutil", "create", "-quiet", "-fs", "HFS+", "-volname", PRODUCT_NAME,
             "-srcfolder", app, "-format", "UDZO", disk)
         run("/usr/bin/codesign", "--sign", signing[0],
             "--timestamp=none" if signing[1] == "Apple Development" else "--timestamp", disk)

@@ -2,38 +2,40 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>ESPAControlAccessGroup</key>
-    <string>$(AppIdentifierPrefix)app.espa2.dev.phone-control</string>
-    <key>CFBundleName</key>
-    <string>ESPA2-Dev</string>
-    <key>DAPA_LOCAL_ONLY</key>
-    <false/>
-    <key>DAPA_UNIFIED_SETUP</key>
-    <true/>
-    <key>UTExportedTypeDeclarations</key>
-    <array>
-        <dict>
-            <key>UTTypeIdentifier</key>
-            <string>app.espa2.dev.robotics-bot</string>
-            <key>UTTypeDescription</key>
-            <string>ESPA Robotics Sidebar Bot</string>
-            <key>UTTypeConformsTo</key>
-            <array><string>public.data</string></array>
-        </dict>
-    </array>
-    <key>NSContactsUsageDescription</key>
-    <string>ESPA uses the contacts you allow to find the recipient of a WhatsApp draft on this iPhone.</string>
-    <key>NSLocalNetworkUsageDescription</key>
-    <string>ESPA uses your local network to connect to your paired Mac and configured workspace.</string>
-    <key>NSBluetoothAlwaysUsageDescription</key>
-    <string>ESPA uses Bluetooth to connect to your paired Mac when Wi-Fi is unavailable.</string>
-    <key>NSAppTransportSecurity</key>
-    <dict>
-        <key>NSAllowsLocalNetworking</key>
-        <true/>
-        <key>NSAllowsArbitraryLoadsInWebContent</key>
-        <true/>
-    </dict>
+	<key>ESPAControlAccessGroup</key>
+	<string>$(AppIdentifierPrefix)app.espa2.dev.phone-control</string>
+	<key>CFBundleName</key>
+	<string>ESPA</string>
+	<key>DAPA_LOCAL_ONLY</key>
+	<false/>
+	<key>DAPA_UNIFIED_SETUP</key>
+	<true/>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>app.espa2.dev.robotics-bot</string>
+			<key>UTTypeDescription</key>
+			<string>ESPA Robotics Sidebar Bot</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+		</dict>
+	</array>
+	<key>NSContactsUsageDescription</key>
+	<string>ESPA uses the contacts you allow to find the recipient of a WhatsApp draft on this iPhone.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>ESPA uses your local network to connect to your paired Mac and configured workspace.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>ESPA uses Bluetooth to connect to your paired Mac when Wi-Fi is unavailable.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+		<key>NSAllowsArbitraryLoadsInWebContent</key>
+		<true/>
+	</dict>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
 		<string>$(PRODUCT_BUNDLE_IDENTIFIER).continuedProcessing.*</string>
@@ -46,5 +48,7 @@
 	</array>
 	<key>ESPAAPNsEnabled</key>
 	<string>$(ESPA_APNS_ENABLED)</string>
+	<key>CFBundleDisplayName</key>
+	<string>ESPA</string>
 </dict>
 </plist>
