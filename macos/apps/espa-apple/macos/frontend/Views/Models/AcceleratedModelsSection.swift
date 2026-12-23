@@ -128,9 +128,6 @@ struct ModelPackageOptionsView: View {
     let options: [NativeModelPackageOption]
     let query: String
     let refresh: Int
-    private var bucketPreview: Bool {
-        Bundle.main.object(forInfoDictionaryKey: "ESPALumiBucketPreview") as? Bool == true
-    }
 
     private func reason(_ code: String) -> String {
         switch code {
@@ -336,12 +333,8 @@ struct ModelPackageOptionsView: View {
                 .accessibilityIdentifier("espa.models.installed." + item.id)
         } else {
             Menu {
-                if bucketPreview {
-                    Text("GitHub 尚未发布")
-                } else {
-                    Button("GitHub 安装") {
-                        preview(item, scope: "components", mirror: item.dualSource == true ? "github" : nil)
-                    }
+                Button("GitHub 安装") {
+                    preview(item, scope: "components", mirror: item.dualSource == true ? "github" : nil)
                 }
                 if item.dualSource == true {
                     Button("Hugging Face 安装") { preview(item, scope: "components", mirror: "huggingface") }
@@ -506,9 +499,7 @@ struct ModelPackageOptionsView: View {
         .confirmationDialog("启用此模型还需安装加速包", isPresented: Binding(
             get: { pendingInstall != nil }, set: { if !$0 { pendingInstall = nil } }
         ), titleVisibility: .visible, presenting: pendingInstall) { pending in
-            if !bucketPreview {
-                Button("GitHub 安装") { preview(pending.option, scope: "full", folder: pending.folder, mirror: "github") }
-            }
+            Button("GitHub 安装") { preview(pending.option, scope: "full", folder: pending.folder, mirror: "github") }
             Button("Hugging Face 安装") { preview(pending.option, scope: "full", folder: pending.folder, mirror: "huggingface") }
             Button("取消", role: .cancel) {}
         } message: { pending in

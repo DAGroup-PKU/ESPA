@@ -16,7 +16,7 @@ APPLE = ROOT / "apps/espa-apple"
 CLIENT = APPLE / "dist/ESPA2-Dev.app"
 NAME = "ESPA 2.app"
 VERSION = "2.3.0"
-BUILD = "30"
+BUILD = "31"
 STEM = f"ESPA2-{VERSION}-arm64"
 RUNTIME_DIRS = ("server/espa", "server/shared",
                 "macos/agent", "macos/tools", "macos/lumi")

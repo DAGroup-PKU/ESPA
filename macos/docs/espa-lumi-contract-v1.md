@@ -58,7 +58,7 @@ ESPA 随应用携带 `delivery-v1.json` 和内置 LUMI Core 归档。索引中�
 
 ### 下载源和兼容性
 
-ESPA 安装预览可在 `combinationId`、`scope`、`source` 同级指定 `mirror`，只接受 `github` 或 `huggingface`。仅权重操作和未配置的组合不接受该字段。来源随预览锁定，确认时复核，变更须重新预览。重定向须通过主机白名单，失败后不自动跨站重试。`dualSource` 表示有两种来源映射，实际选项还受发布状态约束。Build 30 预览版只开放 Hugging Face。内部回环镜像另报 `offlineMirror=true`。
+ESPA 安装预览可在 `combinationId`、`scope`、`source` 同级指定 `mirror`，只接受 `github` 或 `huggingface`。仅权重操作和未配置的组合不接受该字段。来源随预览锁定，确认时复核，变更须重新预览。重定向须通过主机白名单，失败后不自动跨站重试。`dualSource` 表示有两种来源映射，实际选项还受发布状态约束。Build 31 可在安装加速包或选择本机权重时选用 GitHub 或 Hugging Face。Build 30 仅支持 Hugging Face。两版沿用同一目录和预览数据位置。内部回环镜像另报 `offlineMirror=true`。
 
 无索引的版本沿用原有整包路径。旧分层索引按压缩层摘要还原归档，仍须通过相同验收。新目录无需上传按摘要命名的压缩层或单独的校验文件。旧安装器无法从新目录下载压缩层。LUMI 服务 API、模型权重来源和访问权限保持不变。
 
