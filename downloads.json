@@ -1,7 +1,7 @@
 {
   "assets": {
     "858544670": {
-      "downloads": 51,
+      "downloads": 52,
       "name": "OpenESPA-0.4.10-r2-windows-x64.exe"
     },
     "858556298": {
@@ -17,5 +17,5 @@
       "name": "OpenESPA-preview-0.4.10.3-macos-arm64-offline.dmg"
     }
   },
-  "total": 192
+  "total": 193
 }
