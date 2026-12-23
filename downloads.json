@@ -5,7 +5,7 @@
       "name": "OpenESPA-0.4.10-r2-windows-x64.exe"
     },
     "858556298": {
-      "downloads": 66,
+      "downloads": 68,
       "name": "OpenESPA-0.4.10-r2-linux-x64.run"
     },
     "859103376": {
@@ -17,5 +17,5 @@
       "name": "OpenESPA-preview-0.4.10.3-macos-arm64-offline.dmg"
     }
   },
-  "total": 190
+  "total": 192
 }

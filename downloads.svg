@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="860" height="304" viewBox="0 0 860 304" role="img" aria-labelledby="title desc">
-<title id="title">ESPA cumulative downloads: 190</title>
-<desc id="desc">60 on 2026-12-18 14:41 to 190 on 2026-12-23 10:35 (UTC+8).</desc>
+<title id="title">ESPA cumulative downloads: 192</title>
+<desc id="desc">60 on 2026-12-18 14:41 to 192 on 2026-12-23 18:26 (UTC+8).</desc>
 <style>
 svg { font-family:system-ui,sans-serif; font-variant-numeric:tabular-nums }
 text { fill:#182839; font-size:15px }
@@ -21,7 +21,7 @@ text { fill:#182839; font-size:15px }
 <rect class="panel" x="1" y="1" width="858" height="302" rx="14"/>
 <text x="25" y="38" style="font-size:22px;font-weight:650">Cumulative downloads</text>
 <text x="25" y="64" class="note">ESPA · 23 Dec 2026 · UTC+8</text>
-<text x="832" y="56" text-anchor="end" style="font-size:38px;font-weight:650">190</text>
+<text x="832" y="56" text-anchor="end" style="font-size:38px;font-weight:650">192</text>
 <path class="grid" d="M66 245.0H823"/>
 <text x="53" y="250.0" text-anchor="end" class="note">0</text>
 <path class="grid" d="M66 214.2H823"/>
@@ -34,12 +34,12 @@ text { fill:#182839; font-size:15px }
 <text x="53" y="126.8" text-anchor="end" class="note">200</text>
 <path class="grid" d="M66 91.0H823"/>
 <text x="53" y="96.0" text-anchor="end" class="note">250</text>
-<polyline class="line" points="66.0,208.0 72.1,205.0 121.1,198.2 151.9,180.9 177.5,176.6 214.8,172.3 260.8,162.5 294.6,156.3 319.4,152.6 378.9,150.8 424.3,147.7 457.3,145.8 507.8,144.6 552.8,142.1 618.0,142.1 659.8,141.5 709.2,139.0 760.1,128.6 823.0,128.0" fill="none" stroke-width="3.5" stroke-linejoin="round"/>
+<polyline class="line" points="66.0,208.0 71.7,205.0 117.6,198.2 146.5,180.9 170.4,176.6 205.4,172.3 248.4,162.5 280.2,156.3 303.3,152.6 359.1,150.8 401.6,147.7 432.5,145.8 479.8,144.6 521.9,142.1 583.0,142.1 622.2,141.5 668.4,139.0 716.1,128.6 775.0,128.0 823.0,126.7" fill="none" stroke-width="3.5" stroke-linejoin="round"/>
 <circle class="dot" cx="66.0" cy="208.0" r="5"/>
-<circle class="dot" cx="823.0" cy="128.0" r="5"/>
-<text x="66.0" y="279" text-anchor="start" class="note">18 Dec 14:41</text>
-<text x="255.2" y="279" text-anchor="middle" class="note">19 Dec 19:40</text>
-<text x="444.5" y="279" text-anchor="middle" class="note">21 Dec 00:38</text>
-<text x="633.8" y="279" text-anchor="middle" class="note">22 Dec 05:37</text>
-<text x="823.0" y="279" text-anchor="end" class="note">23 Dec 10:35</text>
+<circle class="dot" cx="823.0" cy="126.7" r="5"/>
+<text x="66.0" y="279" text-anchor="start" class="note">18 Dec 2026</text>
+<text x="255.2" y="279" text-anchor="middle" class="note">19 Dec 2026</text>
+<text x="444.5" y="279" text-anchor="middle" class="note">21 Dec 2026</text>
+<text x="633.8" y="279" text-anchor="middle" class="note">22 Dec 2026</text>
+<text x="823.0" y="279" text-anchor="end" class="note">23 Dec 2026</text>
 </svg>
