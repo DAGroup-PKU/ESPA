@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ESPA × LUMI Mac package protocol v1",
+  "$ref": "#/$defs/catalog",
+  "$defs": {
+    "id": {"type":"string","pattern":"^[a-z0-9][a-z0-9._-]{0,63}$"},
+    "modelId": {"type":"string","pattern":"^dapa/[a-z0-9][a-z0-9._-]{0,63}$"},
+    "version": {"type":"string","pattern":"^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"},
+    "uuid": {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"},
+    "sha256": {"type":"string","pattern":"^[0-9a-f]{64}$"},
+    "positive": {"type":"integer","minimum":1,"maximum":9007199254740991},
+    "relativePath": {"type":"string","maxLength":512,"pattern":"^[A-Za-z0-9_+@-][A-Za-z0-9._+@-]*(/[A-Za-z0-9_+@-][A-Za-z0-9._+@-]*)*$"},
+    "ref": {
+      "type":"object","additionalProperties":false,"required":["id","version"],
+      "properties":{"id":{"$ref":"#/$defs/id"},"version":{"$ref":"#/$defs/version"}}
+    },
+    "installed": {
+      "type":"object","additionalProperties":false,"required":["id","version","sha256"],
+      "properties":{"id":{"$ref":"#/$defs/id"},"version":{"$ref":"#/$defs/version"},"sha256":{"$ref":"#/$defs/sha256"}}
+    },
+    "component": {
+      "type":"object","additionalProperties":false,
+      "required":["id","version","tag","asset","bytes","expandedBytes","sha256","manifestSha256","requires"],
+      "properties":{
+        "id":{"$ref":"#/$defs/id"},"version":{"$ref":"#/$defs/version"},
+        "tag":{"type":"string","pattern":"^[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$"},
+        "asset":{"type":"string","pattern":"^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}\\.tar\\.gz$"},
+        "bytes":{"$ref":"#/$defs/positive"},"expandedBytes":{"$ref":"#/$defs/positive"},
+        "sha256":{"$ref":"#/$defs/sha256"},"manifestSha256":{"$ref":"#/$defs/sha256"},
+        "requires":{"type":"array","uniqueItems":true,"items":{"$ref":"#/$defs/ref"}}
+      }
+    },
+    "componentManifest": {
+      "type":"object","additionalProperties":false,
+      "required":["packageAPI","id","version","platform","files"],
+      "properties":{
+        "packageAPI":{"const":1},"id":{"$ref":"#/$defs/id"},"version":{"$ref":"#/$defs/version"},
+        "platform":{"const":"macos-arm64"},
+        "files":{"type":"array","minItems":1,"items":{
+          "type":"object","additionalProperties":false,"required":["path","bytes","sha256","executable"],
+          "properties":{"path":{"$ref":"#/$defs/relativePath"},"bytes":{"type":"integer","minimum":0,"maximum":9007199254740991},
+            "sha256":{"$ref":"#/$defs/sha256"},"executable":{"type":"boolean"}}
+        }}
+      }
+    },
+    "weight": {
+      "type":"object","additionalProperties":false,
+      "required":["weightsId","format","precision","repo","revision","files"],
+      "properties":{
+        "weightsId":{"$ref":"#/$defs/id"},"format":{"enum":["SafeTensors","GGUF"]},
+        "precision":{"type":"string","minLength":1,"maxLength":80},
+        "repo":{"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9][A-Za-z0-9_.-]*$"},
+        "revision":{"type":"string","pattern":"^[0-9a-f]{40}$"},
+        "files":{"type":"array","minItems":1,"items":{
+          "type":"object","additionalProperties":false,"required":["path","bytes","sha256"],
+          "properties":{"path":{"$ref":"#/$defs/relativePath"},"bytes":{"$ref":"#/$defs/positive"},"sha256":{"$ref":"#/$defs/sha256"}}
+        }}
+      }
+    },
+    "combination": {
+      "type":"object","additionalProperties":false,
+      "required":["combinationId","variantId","displayName","weightsId","runnerId","minMacOS","minMemoryBytes","components"],
+      "properties":{
+        "combinationId":{"$ref":"#/$defs/id"},"variantId":{"$ref":"#/$defs/id"},
+        "displayName":{"type":"string","minLength":1,"maxLength":120},
+        "weightsId":{"$ref":"#/$defs/id"},"runnerId":{"$ref":"#/$defs/id"},
+        "minMacOS":{"$ref":"#/$defs/version"},"minMemoryBytes":{"$ref":"#/$defs/positive"},
+        "components":{"type":"array","minItems":2,"uniqueItems":true,"items":{"$ref":"#/$defs/ref"}}
+      }
+    },
+    "catalog": {
+      "type":"object","additionalProperties":false,
+      "required":["schemaVersion","revision","platform","packageAPI","testOnly","components","weights","combinations"],
+      "properties":{
+        "schemaVersion":{"const":1},"revision":{"$ref":"#/$defs/positive"},"platform":{"const":"macos-arm64"},
+        "packageAPI":{"const":1},"testOnly":{"type":"boolean"},
+        "components":{"type":"array","items":{"$ref":"#/$defs/component"}},
+        "weights":{"type":"array","items":{"$ref":"#/$defs/weight"}},
+        "combinations":{"type":"array","items":{"$ref":"#/$defs/combination"}}
+      }
+    },
+    "probeRequest": {
+      "type":"object","additionalProperties":false,
+      "required":["catalogRevision","catalogSha256","combinationId","modelId"],
+      "properties":{
+        "catalogRevision":{"$ref":"#/$defs/positive"},"catalogSha256":{"$ref":"#/$defs/sha256"},
+        "combinationId":{"$ref":"#/$defs/id"},"modelId":{"$ref":"#/$defs/modelId"}
+      }
+    },
+    "generation": {
+      "type":"object","additionalProperties":false,
+      "required":["generationId","core","bindings"],
+      "properties":{
+        "generationId":{"$ref":"#/$defs/uuid"},"core":{"$ref":"#/$defs/installed"},
+        "bindings":{"type":"array","uniqueItems":true,"items":{"$ref":"#/$defs/probeRequest"}}
+      }
+    },
+    "active": {
+      "type":"object","additionalProperties":false,"required":["current","previous"],
+      "properties":{"current":{"$ref":"#/$defs/uuid"},"previous":{"oneOf":[{"type":"null"},{"$ref":"#/$defs/uuid"}]}}
+    },
+    "capabilities": {
+      "type":"object","required":["packageAPI","sourceAPI","runtimeAPI","generationId","components"],
+      "properties":{
+        "packageAPI":{"const":1},"sourceAPI":{"const":1},"runtimeAPI":{"const":1},
+        "generationId":{"$ref":"#/$defs/uuid"},
+        "components":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/installed"}}
+      }
+    },
+    "probeSuccess": {
+      "type":"object",
+      "required":["compatible","generationId","catalogRevision","catalogSha256","combinationId","modelId","weightsId","runnerId","components"],
+      "properties":{
+        "compatible":{"const":true},"generationId":{"$ref":"#/$defs/uuid"},
+        "catalogRevision":{"$ref":"#/$defs/positive"},"catalogSha256":{"$ref":"#/$defs/sha256"},
+        "combinationId":{"$ref":"#/$defs/id"},"modelId":{"$ref":"#/$defs/modelId"},
+        "weightsId":{"$ref":"#/$defs/id"},"runnerId":{"$ref":"#/$defs/id"},
+        "components":{"type":"array","minItems":2,"uniqueItems":true,"items":{"$ref":"#/$defs/installed"}}
+      }
+    },
+    "probeConflict": {
+      "type":"object","required":["compatible","code"],
+      "properties":{
+        "compatible":{"const":false},
+        "code":{"enum":["component_missing","weights_mismatch","package_incompatible","catalog_changed","source_changed","memory_limit","model_busy"]}
+      }
+    },
+    "boundModel": {
+      "type":"object","required":["id","owned_by","weight_format","availability","generationId","combinationId","runnerId"],
+      "properties":{
+        "id":{"$ref":"#/$defs/modelId"},"owned_by":{"const":"LUMI"},
+        "context_control":{"enum":["request","launch"]},
+        "runner_context_limit":{"type":"integer","minimum":1},
+        "weight_format":{"enum":["SafeTensors","GGUF"]},"availability":{"enum":["prepared","loaded"]},
+        "generationId":{"$ref":"#/$defs/uuid"},"combinationId":{"$ref":"#/$defs/id"},"runnerId":{"$ref":"#/$defs/id"}
+      }
+    }
+  }
+}

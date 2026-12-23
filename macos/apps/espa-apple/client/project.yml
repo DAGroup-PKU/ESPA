@@ -1,0 +1,120 @@
+name: DAPA
+options:
+  bundleIdPrefix: app.espa2
+  deploymentTarget:
+    iOS: "17.0"
+    macOS: "14.0"
+  createIntermediateGroups: true
+  minimumXcodeGenVersion: "2.42.0"
+
+packages:
+  DAPACore: { path: Packages/DAPACore }
+  AppUI: { path: Packages/AppUI }
+  AppRuntime: { path: Packages/AppRuntime }
+  LLMCore: { path: Packages/LLMCore }
+  AgentContracts: { path: Packages/AgentContracts }
+  AgentRuntime: { path: Packages/AgentRuntime }
+  AgentSandboxAPI: { path: Packages/AgentSandboxAPI }
+  LLMEngineMLX: { path: Packages/LLMEngineMLX }
+  LLMEngineLlama: { path: Packages/LLMEngineLlama }
+  LLMEngineApple: { path: Packages/LLMEngineApple }
+  MobileLLMUI: { path: Packages/MobileLLMUI }
+
+targets:
+  mobileLLM:
+    type: application
+    platform: macOS
+    sources:
+      - App
+      - path: ../macos/frontend
+        excludes: [README.md]
+      - path: ../macos/tools/native
+        destinationFilters: [macOS]
+      - path: Resources/terminal-assets
+        type: folder
+        buildPhase: resources
+        destinationFilters: [macOS]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # iOS demo uses Personal Team signing without restricted entitlements.
+        # macOS keeps its separate App Sandbox configuration.
+        "CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]": App/mobileLLM.entitlements
+        "CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]": App/mobileLLM.entitlements
+        DAPA_MAC_ENTITLEMENTS: App/mobileLLM-macOS.entitlements
+        DAPA_MAC_APP_SANDBOX: YES
+        DAPA_MAC_DISTRIBUTION: lightweight
+        DAPA_MAC_AUTOMATION_USAGE: ""
+        "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]": "$(DAPA_MAC_ENTITLEMENTS)"
+        "ENABLE_APP_SANDBOX[sdk=macosx*]": "$(DAPA_MAC_APP_SANDBOX)"
+        "INFOPLIST_KEY_DAPA_DISTRIBUTION[sdk=macosx*]": "$(DAPA_MAC_DISTRIBUTION)"
+        "INFOPLIST_KEY_NSAppleEventsUsageDescription[sdk=macosx*]": "$(DAPA_MAC_AUTOMATION_USAGE)"
+        # Canonical app identity. Keep this in the generated project's source of truth so local signing
+        # files cannot silently substitute a different identifier.
+        PRODUCT_BUNDLE_IDENTIFIER: app.espa2.dev
+        "PRODUCT_BUNDLE_IDENTIFIER[sdk=macosx*]": app.espa2.build
+        PRODUCT_NAME: DAPA
+        "PRODUCT_NAME[sdk=macosx*]": ESPA2-Dev
+        PRODUCT_MODULE_NAME: mobileLLM
+        EXECUTABLE_NAME: mobileLLM
+        SWIFT_VERSION: "6.0"
+        # The executable lives at the app root on iOS but under Contents/MacOS on macOS. Keep both
+        # runpaths so package frameworks embedded in the platform-standard Frameworks directory resolve
+        # when the built Mac app is launched outside Xcode as well as when the iPhone app launches.
+        LD_RUNPATH_SEARCH_PATHS:
+          - "$(inherited)"
+          - "@executable_path/Frameworks"
+          - "@executable_path/../Frameworks"
+        MARKETING_VERSION: "2.3.0"
+        CURRENT_PROJECT_VERSION: "30"
+        "CURRENT_PROJECT_VERSION[sdk=macosx*]": "30"
+        # App Store submission: declares no non-exempt encryption, so it skips the export-compliance prompt.
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        INFOPLIST_KEY_CFBundleDisplayName: ESPA 2 Dev
+        INFOPLIST_KEY_CFBundleName: ESPA2-Dev
+        INFOPLIST_KEY_LSApplicationCategoryType: "public.app-category.productivity"
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        "INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphone*]": YES
+        # Support all four orientations so the universal iOS target remains compatible with iPad
+        # Split View / Slide Over and passes App Store orientation validation without requiring full screen.
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        "INFOPLIST_KEY_UISupportedInterfaceOrientations~ipad": "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        # Usage strings for the chat workstream's dictation feature (Speech + microphone).
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "ESPA uses the microphone so you can dictate messages."
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "ESPA uses speech recognition to turn your dictation into text."
+        INFOPLIST_KEY_NSCameraUsageDescription: "ESPA uses the camera to scan Mac pairing invitations and capture photos for chat."
+        # Tool-suite usage strings (chat Tools menu / Settings → Choose tools). Access is requested when you select
+        # the tool — never at launch or merely from the master switch. Plain one-liners naming what it can do.
+        INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription: "Calendar access lets you save event drafts and use enabled calendar tools."
+        INFOPLIST_KEY_NSCalendarsWriteOnlyAccessUsageDescription: "Calendar access lets you add an event after reviewing and saving your draft."
+        INFOPLIST_KEY_NSRemindersFullAccessUsageDescription: "ESPA lets the model create reminders while answering you, and only if you select the reminders tool."
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "ESPA lets the model use your approximate location while answering you, and only if you select the location tool."
+        # iOS 26 continued processing (spec §19.2) lives in App/Info.plist: Xcode's generated-plist
+        # path does not emit UIBackgroundModes/BGTaskSchedulerPermittedIdentifiers from build
+        # settings, so the two keys ride a real plist that GENERATE_INFOPLIST_FILE merges.
+        INFOPLIST_FILE: App/Info.plist
+    dependencies:
+      - package: MobileLLMUI
+      - package: DAPACore
+      - package: LLMEngineMLX
+        product: LLMEngineMLX
+      - package: LLMEngineLlama
+        product: LLMEngineLlama
+      # Apple's system model (FoundationModels). The framework is iOS 26 / macOS 26 and weak-links, so
+      # this builds and runs on the app's lower deployment targets — the engine just reports the system
+      # model as unavailable there.
+      - package: LLMEngineApple
+        product: LLMEngineApple
+      - package: AppRuntime
+      - package: AgentRuntime
+        product: AgentRuntime
+      - package: AgentContracts
+        product: AgentContracts
+      - package: AppUI
+
+schemes:
+  DAPA:
+    build:
+      targets:
+        mobileLLM: all

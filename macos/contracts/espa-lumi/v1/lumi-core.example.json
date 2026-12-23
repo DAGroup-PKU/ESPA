@@ -1,0 +1,14 @@
+{
+  "packageAPI": 1,
+  "id": "lumi-core",
+  "version": "1.0.0",
+  "platform": "macos-arm64",
+  "files": [
+    {
+      "path": "bin/lumi-manager",
+      "bytes": 22,
+      "sha256": "5a275b3a7aef97ed836c6d641669bc1c885dbabaec1a8fafef5c4de4b72b1796",
+      "executable": true
+    }
+  ]
+}

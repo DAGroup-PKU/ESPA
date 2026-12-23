@@ -1,0 +1,14 @@
+{
+  "packageAPI": 1,
+  "id": "lumi-qwen38-gsqrco",
+  "version": "1.0.0",
+  "platform": "macos-arm64",
+  "files": [
+    {
+      "path": "lib/qwen38-gsqrco.dylib",
+      "bytes": 29,
+      "sha256": "3d3e806b9bb9394ac6a782f8e2cfb8ee479845df998b74c2d508822b5ce054eb",
+      "executable": true
+    }
+  ]
+}

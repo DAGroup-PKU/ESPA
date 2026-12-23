@@ -1,0 +1,190 @@
+{
+  "active": {"current":"00000000-0000-4000-8000-000000000007","previous":null},
+  "capabilities": {
+    "packageAPI": 1,
+    "sourceAPI": 1,
+    "runtimeAPI": 1,
+    "generationId": "00000000-0000-4000-8000-000000000007",
+    "components": [
+      {
+        "id": "lumi-core",
+        "version": "1.0.0",
+        "sha256": "92544b9e270beaa5ad53e8d2c0a8361fc5376513e68129b6028b05976d869d98"
+      },
+      {
+        "id": "lumi-qwen36-affine",
+        "version": "1.0.0",
+        "sha256": "646ed5f7f2b9a00afdc8490597c9242a9a5ec312334a883d3eded6355e449ea8"
+      },
+      {
+        "id": "lumi-qwen38-gsqrco",
+        "version": "1.0.0",
+        "sha256": "c009adc86e0826d02403f6b866239beef05a5762a6085caab1bb3985e24b9661"
+      }
+    ]
+  },
+  "generation": {
+    "generationId": "00000000-0000-4000-8000-000000000007",
+    "core": {
+      "id": "lumi-core",
+      "version": "1.0.0",
+      "sha256": "92544b9e270beaa5ad53e8d2c0a8361fc5376513e68129b6028b05976d869d98"
+    },
+    "bindings": [
+      {
+        "catalogRevision": 7,
+        "catalogSha256": "526bd8c1841a7cc387f862ace18a2b10b8a33c5fbcd0a6cd3a7442ae28f5269b",
+        "combinationId": "qwen36-affine-mac-001",
+        "modelId": "dapa/source-existing-36"
+      },
+      {
+        "catalogRevision": 7,
+        "catalogSha256": "526bd8c1841a7cc387f862ace18a2b10b8a33c5fbcd0a6cd3a7442ae28f5269b",
+        "combinationId": "qwen38-gsqrco-mac-001",
+        "modelId": "dapa/source-gguf-38"
+      }
+    ]
+  },
+  "probes": [
+    {
+      "request": {
+        "catalogRevision": 7,
+        "catalogSha256": "526bd8c1841a7cc387f862ace18a2b10b8a33c5fbcd0a6cd3a7442ae28f5269b",
+        "combinationId": "qwen36-affine-mac-001",
+        "modelId": "dapa/source-existing-36"
+      },
+      "status": 200,
+      "body": {
+        "catalogRevision": 7,
+        "catalogSha256": "526bd8c1841a7cc387f862ace18a2b10b8a33c5fbcd0a6cd3a7442ae28f5269b",
+        "combinationId": "qwen36-affine-mac-001",
+        "modelId": "dapa/source-existing-36",
+        "compatible": true,
+        "generationId": "00000000-0000-4000-8000-000000000007",
+        "weightsId": "qwen36-mlx-affine-4bit",
+        "runnerId": "qwen36-affine",
+        "components": [
+          {
+            "id": "lumi-core",
+            "version": "1.0.0",
+            "sha256": "92544b9e270beaa5ad53e8d2c0a8361fc5376513e68129b6028b05976d869d98"
+          },
+          {
+            "id": "lumi-qwen36-affine",
+            "version": "1.0.0",
+            "sha256": "646ed5f7f2b9a00afdc8490597c9242a9a5ec312334a883d3eded6355e449ea8"
+          }
+        ]
+      },
+      "model": {
+        "id": "dapa/source-existing-36",
+        "owned_by": "LUMI",
+        "context_control": "request",
+        "runner_context_limit": 262144,
+        "weight_format": "SafeTensors",
+        "availability": "prepared",
+        "generationId": "00000000-0000-4000-8000-000000000007",
+        "combinationId": "qwen36-affine-mac-001",
+        "runnerId": "qwen36-affine"
+      }
+    },
+    {
+      "request": {
+        "catalogRevision": 7,
+        "catalogSha256": "526bd8c1841a7cc387f862ace18a2b10b8a33c5fbcd0a6cd3a7442ae28f5269b",
+        "combinationId": "qwen38-gsqrco-mac-001",
+        "modelId": "dapa/source-gguf-38"
+      },
+      "status": 200,
+      "body": {
+        "catalogRevision": 7,
+        "catalogSha256": "526bd8c1841a7cc387f862ace18a2b10b8a33c5fbcd0a6cd3a7442ae28f5269b",
+        "combinationId": "qwen38-gsqrco-mac-001",
+        "modelId": "dapa/source-gguf-38",
+        "compatible": true,
+        "generationId": "00000000-0000-4000-8000-000000000007",
+        "weightsId": "qwen38-gsq-rco-q2-0",
+        "runnerId": "qwen38-gsqrco",
+        "components": [
+          {
+            "id": "lumi-core",
+            "version": "1.0.0",
+            "sha256": "92544b9e270beaa5ad53e8d2c0a8361fc5376513e68129b6028b05976d869d98"
+          },
+          {
+            "id": "lumi-qwen38-gsqrco",
+            "version": "1.0.0",
+            "sha256": "c009adc86e0826d02403f6b866239beef05a5762a6085caab1bb3985e24b9661"
+          }
+        ]
+      },
+      "model": {
+        "id": "dapa/source-gguf-38",
+        "owned_by": "LUMI",
+        "weight_format": "GGUF",
+        "availability": "prepared",
+        "generationId": "00000000-0000-4000-8000-000000000007",
+        "combinationId": "qwen38-gsqrco-mac-001",
+        "runnerId": "qwen38-gsqrco"
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "condition": "removeRunner",
+      "status": 409,
+      "body": {
+        "compatible": false,
+        "code": "component_missing"
+      }
+    },
+    {
+      "condition": "swapWeights",
+      "status": 409,
+      "body": {
+        "compatible": false,
+        "code": "weights_mismatch"
+      }
+    },
+    {
+      "condition": "unsupportedVersion",
+      "status": 409,
+      "body": {
+        "compatible": false,
+        "code": "package_incompatible"
+      }
+    },
+    {
+      "condition": "changeCatalog",
+      "status": 409,
+      "body": {
+        "compatible": false,
+        "code": "catalog_changed"
+      }
+    },
+    {
+      "condition": "replaceFile",
+      "status": 409,
+      "body": {
+        "compatible": false,
+        "code": "source_changed"
+      }
+    },
+    {
+      "condition": "lowerBudget",
+      "status": 409,
+      "body": {
+        "compatible": false,
+        "code": "memory_limit"
+      }
+    },
+    {
+      "condition": "busy",
+      "status": 409,
+      "body": {
+        "compatible": false,
+        "code": "model_busy"
+      }
+    }
+  ]
+}
