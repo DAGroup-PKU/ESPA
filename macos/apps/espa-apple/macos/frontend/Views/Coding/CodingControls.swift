@@ -81,7 +81,7 @@ struct CodingControls: View {
         guard panel.runModal() == .OK, let url = panel.url else { return nil }
         guard url.standardizedFileURL.path.hasPrefix(root.path + "/") else {
             let alert = NSAlert()
-            alert.messageText = interfaceText("项目必须位于 ESPA 2 的专属目录内。")
+            alert.messageText = interfaceText("项目必须位于 ESPA 的专属目录内。")
             alert.informativeText = root.path
             alert.runModal()
             return nil

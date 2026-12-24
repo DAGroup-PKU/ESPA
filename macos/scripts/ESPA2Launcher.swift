@@ -12,14 +12,14 @@ task.environment = ["HOME": NSHomeDirectory(), "PATH": "/usr/bin:/bin:/usr/sbin:
                     "LANG": "en_US.UTF-8", "TMPDIR": NSTemporaryDirectory()]
 func failure(_ status: Int32 = 1) -> Never {
     let alert = NSAlert()
-    alert.messageText = "ESPA 2"
+    alert.messageText = "ESPA"
     if status == 78 {
         alert.informativeText = """
-        客户端未连接到本机服务。请检查 macOS 的应用容器授权，核实应用来源后从最外层 ESPA 2.app 重新打开。现有数据已保留。
-        The client did not connect. Check macOS container access and reopen the outer ESPA 2.app.
+        客户端未连接到本机服务。请检查 macOS 的应用容器授权，核实应用来源后从最外层 ESPA.app 重新打开。现有数据已保留。
+        The client did not connect. Check macOS container access and reopen the outer ESPA.app.
         """
     } else {
-        alert.informativeText = "启动失败。请退出其他 ESPA 2 实例，并检查本机服务和应用完整性。\nCheck the local services and app integrity, and close any other ESPA 2 instance."
+        alert.informativeText = "启动失败。请退出其他 ESPA 实例，并检查本机服务和应用完整性。\nCheck the local services and app integrity, and close any other ESPA instance."
     }
     alert.runModal()
     exit(1)

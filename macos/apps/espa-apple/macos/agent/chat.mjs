@@ -465,7 +465,7 @@ export function createChat({ agentControl, harness, store, bot = () => ({}), wor
     };
     if (project && policy?.rule("project") === "deny") return earlyError("agent_access_denied");
     if (project && turn.coding.directory != null && !project.directory) {
-      return earlyError("请在 ESPA 2 的 home/Projects 目录内选择一个真实的项目文件夹。");
+      return earlyError("请在 ESPA 的 home/Projects 目录内选择一个真实的项目文件夹。");
     }
     if (project?.directory) {
       const access = projectAccess(project.directory);

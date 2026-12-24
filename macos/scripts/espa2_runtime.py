@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Run the ESPA 2 Mac services in the foreground, without launchd or installed apps."""
+"""Run the ESPA Mac services in the foreground, without launchd or installed apps."""
 import argparse
 from contextlib import contextmanager, nullcontext
 import fcntl
@@ -194,7 +194,7 @@ def node_runtime(env):
 def check_mac(bundle, catalog):
     info = bundle / "Contents/Info.plist"
     if info.resolve(strict=True) != info:
-        raise ValueError("Expected the private ESPA2-Dev app bundle")
+        raise ValueError("Expected the private ESPA client bundle")
     metadata = plistlib.loads(info.read_bytes())
     if (metadata.get("CFBundleIdentifier") != "app.espa2.dev" or metadata.get("CFBundleURLTypes")
             or metadata.get("CFBundleExecutable") != "mobileLLM"):
@@ -233,7 +233,7 @@ def wait_for_client(opener, services, token, workspace, launch, timeout=120):
                 raise ClientStartupError("Unexpected client launch or workspace")
             return
         if opener.poll() is not None:
-            raise ClientStartupError("Client exited before connecting. Check macOS container access for ESPA 2.")
+            raise ClientStartupError("Client exited before connecting. Check macOS container access for ESPA.")
         time.sleep(0.25)
     raise ClientStartupError("Client did not connect within the startup deadline")
 
@@ -311,7 +311,7 @@ def run(root, *, checking=False, agent=False, gui=False, package_factory=None):
                 if gui:
                     runtime = APPLE.parents[1]
                     if runtime.parts[-3:] == ("Contents", "Resources", "Runtime"):
-                        bundle = runtime.parents[1] / "Helpers/ESPA2-Dev.app"
+                        bundle = runtime.parents[1] / "Helpers/ESPA.app"
                     else:
                         bundle = APPLE / "dist/ESPA2-Dev.app"
                     check_mac(bundle, catalog)

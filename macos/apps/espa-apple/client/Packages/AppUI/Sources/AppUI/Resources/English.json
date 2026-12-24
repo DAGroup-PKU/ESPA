@@ -2077,7 +2077,7 @@
   "取消请求不等同于实体急停，请核对控制器状态。": "Requesting cancellation does not trigger an emergency stop. Check the controller status.",
   "请核对目标和任务编号。": "Check the destination and task ID.",
   "请选择或新建 Projects 内的项目子目录。": "Choose or create a project subfolder in Projects.",
-  "项目必须位于 ESPA 2 的专属目录内。": "Choose a project inside the private ESPA 2 folder.",
+  "项目必须位于 ESPA 的专属目录内。": "Choose a project inside the private ESPA folder.",
   "执行中心": "Execution",
   "工作台任务": "Workbench tasks",
   "自动例程": "Routines",
