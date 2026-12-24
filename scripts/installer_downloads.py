@@ -17,6 +17,8 @@ BASELINE = {
 VERSION = r"(?:preview-)?v?[0-9][0-9A-Za-z.+_-]*"
 INSTALLER = re.compile(
     rf"(?:Open)?ESPA-{VERSION}-(?:macos-arm64-offline\.dmg|windows-x64\.exe|linux-x64\.run)"
+    # Require the native Mac platform suffix so the source ZIP stays excluded.
+    r"|ESPA-[0-9]+\.[0-9]+\.[0-9]+-[0-9]+-macos-(?:preview-)?arm64\.(?:dmg|zip)"
     rf"|(?:LUMI|(?:Open)?ESPA)-{VERSION}-rtx-spark-windows-arm64\.tar\.gz",
     re.IGNORECASE,
 )

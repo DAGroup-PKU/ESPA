@@ -41,6 +41,22 @@ class InstallerDownloadsTest(unittest.TestCase):
         self.assertEqual(result["total"], 65 + 1 + 2 + 3 + 4)
         self.assertEqual(len(result["assets"]), 8)
 
+    def test_native_mac_builds_extend_the_existing_ledger_once(self):
+        legacy = asset(895558221, "OpenESPA-preview-0.4.10.3-macos-arm64-offline.dmg", 52)
+        previous = update([[release(legacy)]])
+        preview = release(asset(1, "ESPA-2.3.0-31-macOS-preview-arm64.dmg", 4),
+                          asset(2, "ESPA-2.3.0-31-macOS-preview-arm64.zip", 3))
+        stable = release(asset(3, "ESPA-2.3.0-32-macOS-arm64.dmg", 3),
+                         asset(4, "ESPA-2.3.0-32-macOS-arm64.zip", 3),
+                         asset(5, "ESPA-2.3.0-32-Mac-source.zip", 100),
+                         asset(6, "ESPA-2.3.0-32-macOS-arm64-symbols.zip", 100),
+                         asset(7, "lumi-qwen38-gsqrco-0.1.16-macos-arm64.tar.gz", 100))
+        pages = [[stable], [preview, stable]]
+        ledger = update(pages, previous)
+        self.assertEqual(ledger["total"], previous["total"] + 13)
+        self.assertEqual(set(ledger["assets"]) - set(previous["assets"]), {"1", "2", "3", "4"})
+        self.assertEqual(update(pages, ledger), ledger)
+
     def test_rename_stale_read_deletion_and_same_name_replacement(self):
         name = "OpenESPA-0.6.0-windows-x64.exe"
         ledger = update([[release(asset(1, name, 9))]])
