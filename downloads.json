@@ -1,15 +1,15 @@
 {
   "assets": {
     "858544670": {
-      "downloads": 59,
+      "downloads": 60,
       "name": "OpenESPA-0.4.10-r2-windows-x64.exe"
     },
     "858556298": {
-      "downloads": 74,
+      "downloads": 75,
       "name": "OpenESPA-0.4.10-r2-linux-x64.run"
     },
     "859103376": {
-      "downloads": 28,
+      "downloads": 29,
       "name": "LUMI-0.4.10-r2-rtx-spark-windows-arm64.tar.gz"
     },
     "895558221": {
@@ -25,13 +25,13 @@
       "name": "ESPA-2.3.0-31-macOS-preview-arm64.dmg"
     },
     "930812430": {
-      "downloads": 6,
+      "downloads": 7,
       "name": "ESPA-2.3.0-32-macOS-arm64.zip"
     },
     "930812432": {
-      "downloads": 6,
+      "downloads": 7,
       "name": "ESPA-2.3.0-32-macOS-arm64.dmg"
     }
   },
-  "total": 232
+  "total": 237
 }

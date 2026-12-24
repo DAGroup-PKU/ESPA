@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="860" height="304" viewBox="0 0 860 304" role="img" aria-labelledby="title desc">
-<title id="title">ESPA · GitHub installer downloads · 232 total</title>
-<desc id="desc">60 on 2026-12-18 14:41 to 232 on 2026-12-24 18:12 (UTC+8).</desc>
+<title id="title">ESPA · GitHub installer downloads · 237 total</title>
+<desc id="desc">60 on 2026-12-18 14:41 to 237 on 2026-12-24 19:41 (UTC+8).</desc>
 <style>
 svg { font-family:system-ui,sans-serif; font-variant-numeric:tabular-nums }
 text { fill:#182839; font-size:15px }
@@ -21,22 +21,24 @@ text { fill:#182839; font-size:15px }
 <rect class="panel" x="1" y="1" width="858" height="302" rx="14"/>
 <text x="25" y="38" style="font-size:22px;font-weight:650">GitHub installer downloads</text>
 <text x="25" y="64" class="note">ESPA · Cumulative total · 24 Dec 2026 · UTC+8</text>
-<text x="832" y="56" text-anchor="end" style="font-size:38px;font-weight:650">232</text>
+<text x="832" y="56" text-anchor="end" style="font-size:38px;font-weight:650">237</text>
 <path class="grid" d="M66 245.0H823"/>
 <text x="53" y="250.0" text-anchor="end" class="note">0</text>
-<path class="grid" d="M66 214.2H823"/>
-<text x="53" y="219.2" text-anchor="end" class="note">50</text>
-<path class="grid" d="M66 183.4H823"/>
-<text x="53" y="188.4" text-anchor="end" class="note">100</text>
-<path class="grid" d="M66 152.6H823"/>
-<text x="53" y="157.6" text-anchor="end" class="note">150</text>
-<path class="grid" d="M66 121.8H823"/>
-<text x="53" y="126.8" text-anchor="end" class="note">200</text>
+<path class="grid" d="M66 219.3H823"/>
+<text x="53" y="224.3" text-anchor="end" class="note">50</text>
+<path class="grid" d="M66 193.7H823"/>
+<text x="53" y="198.7" text-anchor="end" class="note">100</text>
+<path class="grid" d="M66 168.0H823"/>
+<text x="53" y="173.0" text-anchor="end" class="note">150</text>
+<path class="grid" d="M66 142.3H823"/>
+<text x="53" y="147.3" text-anchor="end" class="note">200</text>
+<path class="grid" d="M66 116.7H823"/>
+<text x="53" y="121.7" text-anchor="end" class="note">250</text>
 <path class="grid" d="M66 91.0H823"/>
-<text x="53" y="96.0" text-anchor="end" class="note">250</text>
-<polyline class="line" points="66.0,208.0 70.8,205.0 109.3,198.2 133.5,180.9 153.6,176.6 182.9,172.3 219.0,162.5 245.6,156.3 265.1,152.6 311.9,150.8 347.6,147.7 373.5,145.8 413.1,144.6 448.5,142.1 499.7,142.1 532.6,141.5 571.3,139.0 611.4,128.6 660.8,128.0 701.0,126.7 739.6,126.1 762.6,121.8 766.7,120.0 818.5,115.6 823.0,102.1" fill="none" stroke-width="3.5" stroke-linejoin="round"/>
-<circle class="dot" cx="66.0" cy="208.0" r="5"/>
-<circle class="dot" cx="823.0" cy="102.1" r="5"/>
+<text x="53" y="96.0" text-anchor="end" class="note">300</text>
+<polyline class="line" points="66.0,214.2 70.7,211.6 108.9,206.0 132.8,191.6 152.7,188.0 181.8,184.4 217.5,176.2 243.9,171.1 263.1,168.0 309.4,166.5 344.8,163.9 370.4,162.4 409.7,161.3 444.6,159.3 495.4,159.3 527.9,158.8 566.3,156.7 605.9,148.0 654.9,147.5 694.7,146.4 732.9,145.9 755.7,142.3 759.7,140.8 811.0,137.2 815.4,125.9 823.0,123.3" fill="none" stroke-width="3.5" stroke-linejoin="round"/>
+<circle class="dot" cx="66.0" cy="214.2" r="5"/>
+<circle class="dot" cx="823.0" cy="123.3" r="5"/>
 <text x="66.0" y="279" text-anchor="start" class="note">18 Dec 2026</text>
 <text x="255.2" y="279" text-anchor="middle" class="note">20 Dec 2026</text>
 <text x="444.5" y="279" text-anchor="middle" class="note">21 Dec 2026</text>
