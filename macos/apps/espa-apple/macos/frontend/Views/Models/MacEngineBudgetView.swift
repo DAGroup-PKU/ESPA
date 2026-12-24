@@ -19,11 +19,13 @@ struct MacEngineBudgetView: View {
         Section(interfaceText("本机 LUMI 推理配置")) {
             VStack(alignment: .leading, spacing: 9) {
                 LabeledContent(interfaceText("物理内存"), value: size(total))
-                LabeledContent(interfaceText("引擎目标 · \(percent)%"), value: size(target))
+                LabeledContent(interfaceText("引擎预算上限 · \(percent)%"), value: size(target))
                 Slider(value: Binding(get: { Double(percent) }, set: { percent = Int($0.rounded()) }),
                        in: 25...80, step: 1) { Text(interfaceText("引擎预算比例")) }
                     .accessibilityIdentifier("dapa.models.budget.percent")
                 HStack { Text("25%"); Spacer(); Text("80%") }.scaledFont(.caption).foregroundStyle(.secondary)
+                Text(interfaceText("本机推理进程共用此额度。可用内存减少时，引擎会降低实际预算。"))
+                    .scaledFont(.caption).foregroundStyle(.secondary)
                 if let saveError { Text(saveError).foregroundStyle(.red) }
                 if let row = reading {
                     LabeledContent(interfaceText("当前有效预算"), value: size(row.effective(percent)))
@@ -41,7 +43,7 @@ struct MacEngineBudgetView: View {
                 }
             }
         }
-        .onChange(of: percent) { _, value in
+        .onChange(of: percent, initial: true) { _, value in
             do { try MemoryProbe.syncEnginePercent(value); saveError = nil }
             catch { saveError = interfaceText("无法保存引擎预算：") + error.localizedDescription }
         }

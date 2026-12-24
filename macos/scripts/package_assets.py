@@ -116,12 +116,12 @@ class Redirect(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, checked_url(newurl))
 
 
-def fetch(url, offset):
+def fetch(url, offset, *, timeout=30):
     headers = {"Accept-Encoding": "identity"}
     if offset:
         headers["Range"] = f"bytes={offset}-"
     request = urllib.request.Request(checked_url(url), headers=headers)
-    return urllib.request.build_opener(urllib.request.ProxyHandler({}), Redirect()).open(request, timeout=30)
+    return urllib.request.build_opener(urllib.request.ProxyHandler({}), Redirect()).open(request, timeout=timeout)
 
 
 def transfer(item, url, path, progress, cancel, opener=fetch):

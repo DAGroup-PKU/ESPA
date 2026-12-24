@@ -153,20 +153,31 @@ class Service:
                                                        for k, v in expected.items()))
         check(components(reply["components"]) == components(parts))
 
-    def inventory(self):
-        rows = self.call("/lumi/v1/models")["data"]
+    def inventory(self, reply=None):
+        rows = (self.call("/lumi/v1/models") if reply is None else reply)["data"]
         result = {r["id"]: r for r in rows}
         check(len(result) == len(rows))
         return result
 
     def verify_serving(self, generation, bindings, lookup, previous):
-        rows = self.inventory()
+        reply = self.call("/lumi/v1/models")
+        rows = self.inventory(reply)
         for binding in bindings:
             combo, _, weights = lookup(binding)
-            row = rows.get(binding["modelId"], {})
+            key = binding["modelId"]
+            # A smaller budget after restart must leave the model center accessible.
+            # A new activation always requires a successfully probed, usable binding.
+            if previous is None and key not in rows and reply.get("modelIssues", {}).get(key) in (
+                    "memory_limit", "memory_headroom"):
+                info = reply.get("modelMemory", {}).get(key, {})
+                check(type(info.get("memoryAPI")) is int and info["memoryAPI"] == 1
+                      and info.get("generationId") == generation and info.get("runner") == combo["runnerId"]
+                      and info.get("combinationId") == combo["combinationId"] and info.get("state") == "insufficient")
+                continue
+            row = rows.get(key, {})
             check(row.get("generationId") == generation and row.get("combinationId") == combo["combinationId"]
                   and row.get("runnerId") == combo["runnerId"] and row.get("owned_by") == "LUMI"
                   and row.get("weight_format") == weights["format"] and row.get("availability") in ("prepared", "loaded"))
-        for key, row in previous.items():
+        for key, row in (previous or {}).items():
             if "generationId" not in row and row.get("availability") in ("prepared", "loaded"):
                 check(rows.get(key, {}).get("availability") in ("prepared", "loaded"), "legacy_model_unavailable")

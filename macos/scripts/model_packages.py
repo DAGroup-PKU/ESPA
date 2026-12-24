@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: MIT
 """One launcher, one switching queue. The host can request operations, never commands."""
+import base64
 import hashlib
+import tempfile
 import json
 import os
 from pathlib import Path
@@ -65,23 +67,91 @@ def validate(data, fields):
     check(isinstance(data, dict) and set(data) == set(fields.split()), "invalid_request", 400)
 
 
-def validate_snapshot(module, node, env, snapshot, signature):
+_CATALOG_20 = "bdaf6e20da4ca496a9843311a6b81e3da3e8fc60939dbe17a19af4ab3d6ca885"
+_CATALOG_20_SPKI = "MCowBQYDK2VwAyEABRj1CbtYCCY5CspViqtl45LK2vugdMutko+AygoVcKY="
+
+
+def validate_snapshot(module, node, env, snapshot, signature, *, signed=False):
     # Both the host and launcher use the same exact-byte validator and bundled public key.
     js = """import {readFileSync} from 'node:fs';
     import {createPublicKey} from 'node:crypto';
-    const [m, data, signature, key] = process.argv.slice(1);
+    const [m, key, historic] = process.argv.slice(1);
+    const input = readFileSync(0);
     const {verifyPackageCatalog} = await import(m);
-    const result = verifyPackageCatalog(readFileSync(data), readFileSync(signature), createPublicKey(readFileSync(key)));
+    const publicKey = createPublicKey(historic ?
+        {key:Buffer.from(historic, 'base64'), format:'der', type:'spki'} : readFileSync(key));
+    const result = verifyPackageCatalog(input.subarray(64), input.subarray(0, 64), publicKey);
     process.stdout.write(result.sha256);"""
     key = module.parent / "packages/catalog-public.pem"
     for path, size in ((snapshot, MAX_CATALOG), (signature, 64), (key, 4096)):
         check(path.resolve(strict=True) == path and path.is_file() and path.stat().st_size <= size)
-    result = subprocess.run([node, "--input-type=module", "-e", js, module.as_uri(), snapshot, signature, key],
-                            cwd=env["HOME"], env=env, capture_output=True, timeout=15)
-    raw = snapshot.read_bytes()
+    raw, sig = snapshot.read_bytes(), signature.read_bytes()
+    check(len(sig) == 64 and len(raw) <= MAX_CATALOG, "catalog_signature")
+    # Only a previously installed, exact revision 20 snapshot may use the retired key.
+    # The bundled catalog and every online check always use the release key.
     digest = hashlib.sha256(raw).hexdigest()
+    historic = (not signed and digest == _CATALOG_20 and snapshot.name == digest + ".json"
+                and snapshot.parent.name == "catalogs")
+    result = subprocess.run([node, "--input-type=module", "-e", js, module.as_uri(), key,
+                             *([_CATALOG_20_SPKI] if historic else [])],
+                            input=sig + raw, cwd=env["HOME"], env=env, capture_output=True, timeout=10)
     check(result.returncode == 0 and result.stdout.decode() == digest, "catalog_signature")
-    return digest, raw
+    return (digest, raw, sig) if signed else (digest, raw)
+
+
+def variant(combo):
+    return tuple(combo[k] for k in ("runnerId", "variantId", "weightsId"))
+
+
+def version_number(version):
+    return tuple(map(int, version.split(".")))
+
+
+def check_successor(previous, candidate):
+    """A signed update can replace runner archives, never the App's Core or weights."""
+    def keyed(value, table, key):
+        result = {key(r): r for r in value[table]}
+        check(len(result) == len(value[table]), "catalog_changed")
+        return result
+
+    check(candidate["revision"] > previous["revision"], "catalog_changed")
+    check(candidate["weights"] == previous["weights"], "weights_mismatch")
+    before, after = [keyed(value, "components", lambda r: r["id"]) for value in (previous, candidate)]
+    check(before.keys() == after.keys() and before["lumi-core"] == after["lumi-core"], "core_conflict")
+    changed = set()
+    for name, row in after.items():
+        old = before[name]
+        if old == row:
+            continue
+        core = before["lumi-core"]
+        current = [dict(id="lumi-core", version=core["version"])]
+        # A replacement must target this Core. The former archive may be
+        # explicitly covered by this same immutable Core's migration list.
+        legacy = core.get("workerInterface", {}).get("legacy", [])
+        check(row["requires"] == current and (old["requires"] == current or any(
+            all(rule[k] == old[k] for k in ("id", "version", "sha256", "manifestSha256"))
+            and old["requires"] == [dict(id="lumi-core", version=rule["coreVersion"])]
+            for rule in legacy)), "core_conflict")
+        check(version_number(row["version"]) > version_number(old["version"])
+              and row["sha256"] != old["sha256"] and row["manifestSha256"] != old["manifestSha256"],
+              "catalog_changed")
+        changed.add(name)
+    prior, latest = [keyed(value, "combinations", variant) for value in (previous, candidate)]
+    check(latest.keys() == prior.keys(), "catalog_changed")
+    covered = set()
+    for key, row in latest.items():
+        name = "lumi-" + row["runnerId"]
+        old = prior[key]
+        if name not in changed:
+            check(row == old, "catalog_changed")
+            continue
+        check(row["combinationId"] != old["combinationId"] and row["displayName"] == old["displayName"]
+              and row["minMacOS"] == old["minMacOS"]
+              and {r["id"]: r["version"] for r in row["components"]} ==
+                  {k: after[k]["version"] for k in ("lumi-core", name)}, "catalog_changed")
+        covered.add(name)
+    check(changed and changed == covered, "catalog_changed")
+    return changed
 
 
 class Packages:
@@ -109,7 +179,6 @@ class Packages:
         self.module = apple / "macos/lumi/package-catalog.mjs"
         self.node, self.env = node, env
         self.load_snapshots()
-        self.delivery = package_layers.Delivery.load(self.module.parent / "packages", self.catalog, self.digest)
         self.layer_cache = self.base / "layers"
         self.active = read(self.pointer) if self.pointer.exists() else None
         if self.active:
@@ -129,25 +198,85 @@ class Packages:
 
     def load_snapshots(self):
         folder = assets.directory(self.base / "catalogs")
+        extended = assets.directory(folder / "worker-v1")
         resource = self.module.parent / "packages/model-catalog-v1.json"
-        identities, revisions = {}, {}
-        for path in [*sorted(folder.glob("*.json")), resource]:
+        self.identities, self.revisions = {}, {}
+        self.signed_update = None
+        for path in [*sorted(folder.glob("*.json")), *sorted(extended.glob("*.json")), resource]:
             signature = path.with_suffix(".sig")
             digest, raw = validate_snapshot(self.module, self.node, self.env, path, signature)
             value = json.loads(raw, object_pairs_hook=assets.unique)
+            location = extended if value["schemaVersion"] == 2 else folder
             if path != resource:
-                check(path.stem == digest, "catalog_changed")
-            check(revisions.setdefault(value["revision"], digest) == digest, "catalog_changed")
-            for table, id_field in (("components", "id"), ("weights", "weightsId"), ("combinations", "combinationId")):
-                for row in value[table]:
-                    key = (table, row[id_field], row.get("version"))
-                    check(identities.setdefault(key, row) == row, "catalog_changed")
+                check(path.parent == location and path.stem == digest, "catalog_changed")
+            self.revisions, self.identities = self.record_snapshot(digest, value)
             self.snapshots[digest] = value
             if path == resource:
-                check(value["revision"] == max(revisions), "catalog_changed")
-                assets.atomic(folder / (digest + ".sig"), signature.read_bytes(), immutable=True)
-                assets.atomic(folder / (digest + ".json"), raw, immutable=True)
+                self.snapshot_folder = location
+                assets.atomic(location / (digest + ".sig"), signature.read_bytes(), immutable=True)
+                assets.atomic(location / (digest + ".json"), raw, immutable=True)
                 self.digest, self.catalog = digest, value
+
+        self.delivery = package_layers.Delivery.load(self.module.parent / "packages", self.catalog, self.digest)
+        for revision, digest in sorted(self.revisions.items()):
+            if revision > self.catalog["revision"]:
+                path = self.snapshot_folder / (digest + ".json")
+                self.adopt(digest, self.snapshots[digest], path.read_bytes(), path.with_suffix(".sig").read_bytes())
+
+    def record_snapshot(self, digest, value):
+        revisions, identities = self.revisions.copy(), self.identities.copy()
+        check(revisions.setdefault(value["revision"], digest) == digest, "catalog_changed")
+        for table, id_field in (("components", "id"), ("weights", "weightsId"), ("combinations", "combinationId")):
+            for row in value[table]:
+                key = (table, row[id_field], row.get("version"))
+                check(identities.setdefault(key, row) == row, "catalog_changed")
+        return revisions, identities
+
+    def adopt(self, digest, value, raw, signature):
+        check(isinstance(self.delivery, package_layers.ArchiveDelivery), "package_incompatible")
+        check_successor(self.catalog, value)
+        delivery = self.delivery.successor(value, digest)
+        revisions, identities = self.record_snapshot(digest, value)
+        folder = self.snapshot_folder
+        check(hashlib.sha256(raw).hexdigest() == digest, "catalog_changed")
+        # Publish the signed pair in this order. An interrupted signature alone is inert.
+        assets.atomic(folder / (digest + ".sig"), signature, immutable=True)
+        assets.atomic(folder / (digest + ".json"), raw, immutable=True)
+        self.snapshots[digest] = value
+        self.revisions, self.identities = revisions, identities
+        self.digest, self.catalog, self.delivery = digest, value, delivery
+        self.signed_update = dict(data=base64.b64encode(raw).decode(), signature=base64.b64encode(signature).decode())
+        self.plans.clear()
+
+    def check_updates(self):
+        check(self.can_update(), "package_incompatible")
+        check(not self.closing and not (self.worker and self.worker.is_alive()), "model_busy")
+        core = next(p for p in self.catalog["components"] if p["id"] == "lumi-core")
+        origin = "https://github.com/DAGroup-PKU/ESPA/releases/download/lumi-macos-updates-" + core["version"] + "/"
+        try:
+            with tempfile.TemporaryDirectory(dir=self.base) as tmp:
+                path = Path(tmp) / "model-catalog-v1.json"
+                signature = path.with_suffix(".sig")
+                for file, limit in ((path, MAX_CATALOG), (signature, 64)):
+                    url = assets.checked_url(origin + file.name)
+                    response = (assets.fetch(url, 0, timeout=5) if self.opener is assets.fetch else self.opener(url, 0))
+                    with response:
+                        check(response.status == 200, "catalog_unavailable")
+                        data = response.read(limit + 1)
+                        check(0 < len(data) <= limit, "invalid_length")
+                        file.write_bytes(data)
+                digest, raw, sig = validate_snapshot(self.module, self.node, self.env, path, signature, signed=True)
+                value = json.loads(raw, object_pairs_hook=assets.unique)
+                check(read(self.base.parent / "NativeHost/roster.json")["workspaceId"] == self.workspace, "workspace_changed")
+                updated = digest != self.digest
+                if updated:
+                    self.adopt(digest, value, raw, sig)
+                return dict(catalogRevision=self.catalog["revision"], updated=updated)
+        except (OSError, subprocess.SubprocessError, ValueError):
+            raise Rejected("catalog_unavailable", 503) from None
+
+    def can_update(self):
+        return not self.offline_mirror and isinstance(self.delivery, package_layers.ArchiveDelivery)
 
     def lookup(self, binding):
         value = self.snapshots.get(binding["catalogSha256"])
@@ -210,7 +339,7 @@ class Packages:
             parts = self.parts_for(current["bindings"])
             self.verify_parts(parts)
             self.launch(current, "serve", parts)
-            self.service.verify_serving(current["generationId"], current["bindings"], self.lookup, {})
+            self.service.verify_serving(current["generationId"], current["bindings"], self.lookup, None)
         elif self.legacy:
             self.service.launch([sys.executable, "-EBs", str(self.legacy)], lambda: self.service.call("/v1/lumi/catalog"))
 
@@ -238,6 +367,7 @@ class Packages:
         return dict(active=self.active, switching=self.switching, manager=self.service.proc is not None and
                     self.service.proc.poll() is None, digest=self.digest, bindings=bindings,
                     delivery=self.delivery.estimates(self.catalog) if self.delivery else {},
+                    **({"signedUpdate": self.signed_update} if self.signed_update else {}),
                     localWeightsOnly=self.local_weights_only, offlineMirror=self.offline_mirror)
 
     def active_summary(self):
@@ -249,7 +379,16 @@ class Packages:
         models = {}
         for ref in current["bindings"]:
             models.setdefault(ref["combinationId"], []).append(ref["modelId"])
-        summary = dict(active, coreVersion=current["core"]["version"],
+        updates = {}
+        running = [(binding, self.lookup(binding)[0]) for binding in current["bindings"]]
+        for combo in self.catalog["combinations"]:
+            versions = {c["id"]: c["version"] for c in combo["components"]}
+            if versions.get("lumi-core") != current["core"]["version"]:
+                continue
+            for binding, old in running:
+                if variant(old) == variant(combo) and old["combinationId"] != combo["combinationId"]:
+                    updates.setdefault(combo["combinationId"], []).append(binding["modelId"])
+        summary = dict(active, coreVersion=current["core"]["version"], updates=updates,
                        combinationIds=sorted(models), modelIdsByCombination=models)
         if active["previous"]:
             try:
@@ -278,7 +417,7 @@ class Packages:
         check(scope in ("components", "weights", "full") and isinstance(source, dict), "invalid_request", 400)
         kind = source.get("kind")
         check((scope == "components" and kind == "none") or (scope in ("full", "weights") and kind == "download")
-              or (scope == "full" and kind in ("local", "registered")), "invalid_request", 400)
+              or (scope == "full" and kind in ("local", "registered", "upgrade")), "invalid_request", 400)
         validate(source, {"local": "kind path", "registered": "kind modelId"}.get(kind, "kind"))
         if kind == "registered":
             check(re.fullmatch(MODEL, source["modelId"]), "invalid_request", 400)
@@ -288,15 +427,32 @@ class Packages:
         if "mirror" in request:
             check(scope != "weights" and self.delivery and self.delivery.has_huggingface and
                   all(p["sha256"] in self.delivery.parts for p in parts), "invalid_source")
+            if mirror == "huggingface" and isinstance(self.delivery, package_layers.ArchiveDelivery):
+                check(all(self.delivery.mirrored(p) for p in parts if p["id"] != "lumi-core"), "invalid_source")
         relative = weight_layout(combo, parts, weights)
         local_only = self.local_weights_only or weights["repo"].startswith("local/")
         check(not (local_only and scope == "weights"), "local_weights_required")
         core = installed(next(p for p in parts if p["id"] == "lumi-core"))
         prior = self.generation(self.active["current"]) if self.active else None
         preserved = []
+        upgrade = []
+        if kind == "upgrade":
+            check(prior and prior["core"] == core, "core_conflict")
+            for old in prior["bindings"]:
+                previous = self.lookup(old)[0]
+                if variant(previous) != variant(combo):
+                    continue
+                name = "lumi-" + combo["runnerId"]
+                versions = [next(r["version"] for r in c["components"] if r["id"] == name)
+                            for c in (previous, combo)]
+                check(version_number(versions[0]) < version_number(versions[1]), "catalog_changed")
+                upgrade.append(old["modelId"])
+            check(upgrade, "catalog_changed")
         if scope == "full" and prior:
             for old in prior["bindings"]:
                 if prior["core"] == core:
+                    if old["modelId"] in upgrade:
+                        continue
                     preserved.append(old)
                     continue
                 old_combo, _, _ = self.lookup(old)
@@ -378,6 +534,9 @@ class Packages:
                     account(self.weight_stage(weights) / f["path"], f, f["path"])
             result["folder"] = str(folder)
             result["relative"] = str(relative)
+        if upgrade:
+            result["upgrade"] = upgrade
+            result["reused"].extend(upgrade)
         if kind == "registered":
             result["reused"].append(source["modelId"])
         check(shutil.disk_usage(self.base).free >= result["requiredBytes"], "disk")
@@ -541,10 +700,10 @@ class Packages:
                 def registering(done, total):
                     with self.lock:
                         job.update(registeredBytes=done, registerTotalBytes=total)
-                model = source.get("modelId") or self.service.register(
-                    plan["folder"], job["jobId"], self.check_cancel, progress=registering)
-                bindings = [b for b in record["bindings"] if b["modelId"] != model]
-                bindings.append(dict(plan["ref"], modelId=model))
+                models = plan.get("upgrade") or [source.get("modelId") or self.service.register(
+                    plan["folder"], job["jobId"], self.check_cancel, progress=registering)]
+                bindings = [b for b in record["bindings"] if b["modelId"] not in models]
+                bindings.extend(dict(plan["ref"], modelId=model) for model in models)
                 record["bindings"] = bindings
             self.phase(job, "probing", modelId=record["bindings"][-1]["modelId"])
             for binding in record["bindings"]:
@@ -601,19 +760,23 @@ class Packages:
             def get(job_id):
                 check(is_uuid(job_id) and job_id in jobs and jobs[job_id]["workspaceId"] == self.workspace, "job_missing", 404)
                 return jobs[job_id]
+            if action == "packageCheckUpdates":
+                validate(data, "")
+                return self.check_updates()
             if action == "packageCatalog":
                 validate(data, "")
                 recent = max((j for j in jobs.values() if j["workspaceId"] == self.workspace),
                              key=lambda j: j["created"], default=None)
                 return dict(active=self.active_summary(), job=recent.copy() if recent else None,
-                            localWeights=self.inventory(), installedComponents=self.installed_components())
+                            localWeights=self.inventory(), installedComponents=self.installed_components(),
+                            canCheckUpdates=self.can_update(), catalogRevision=self.catalog["revision"])
             if action == "packagePreview":
                 plan = self.plan(data)
                 key = identifier()
                 self.plans[key] = (time.monotonic(), plan)
                 if len(self.plans) > 128:
                     self.plans.pop(next(iter(self.plans)))
-                return dict(planId=key, weightsReused=bool(plan["stamps"]) or plan["source"]["kind"] == "registered",
+                return dict(planId=key, weightsReused=bool(plan["stamps"]) or plan["source"]["kind"] in ("registered", "upgrade"),
                             components=sorted(p["id"] + "@" + p["version"]
                                               for p in self.parts_for([*plan["preserved"], plan["ref"]])),
                             **{f: plan[f] for f in ("missing", "reused", "requiredBytes", "downloadBytes")})
@@ -667,26 +830,36 @@ class Packages:
     def __enter__(self):
         try:
             self.restore()
+            initial = self.snapshot()
         except Exception:
             self.service.stop()
             raise
         self.channel, self.peer = socket.socketpair()
         self.writer = threading.Lock()
+        self.sent_digest = None
         self.notify = lambda: self.send({"state": self.snapshot()})
-        self.reader = threading.Thread(target=self.listen, daemon=True)
+        # The host inherits peer only after __enter__ returns. A restored signed
+        # catalog can exceed the socket buffer, so let the I/O thread send it
+        # before handling requests, without blocking the host launch.
+        self.reader = threading.Thread(target=self.listen, args=(initial,), daemon=True)
         self.reader.start()
-        self.notify()
         return self
 
     def send(self, value):
         with self.writer:
             try:
+                state = value.get("state")
+                if state and state["digest"] == self.sent_digest:
+                    state.pop("signedUpdate", None)
                 self.channel.sendall(json.dumps(value, separators=(",", ":")).encode() + b"\n")
+                if state:
+                    self.sent_digest = state["digest"]
             except OSError:
                 self.stop_event.set()
 
-    def listen(self):
+    def listen(self, initial):
         with self.channel.makefile("rb") as stream:
+            self.send({"state": initial})
             while not self.closing:
                 line = stream.readline(32769)
                 if not line or len(line) > 32768:

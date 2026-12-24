@@ -66,9 +66,9 @@ targets:
           - "$(inherited)"
           - "@executable_path/Frameworks"
           - "@executable_path/../Frameworks"
-        MARKETING_VERSION: "2.3.0"
-        CURRENT_PROJECT_VERSION: "32"
-        "CURRENT_PROJECT_VERSION[sdk=macosx*]": "32"
+        MARKETING_VERSION: "2.3.1"
+        CURRENT_PROJECT_VERSION: "34"
+        "CURRENT_PROJECT_VERSION[sdk=macosx*]": "34"
         # App Store submission: declares no non-exempt encryption, so it skips the export-compliance prompt.
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         INFOPLIST_KEY_CFBundleDisplayName: ESPA

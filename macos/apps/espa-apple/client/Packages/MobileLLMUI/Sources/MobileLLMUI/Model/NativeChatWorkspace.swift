@@ -717,6 +717,17 @@ public struct NativeModelTrialResponse: Decodable, Sendable {
     public let job: Job?
 }
 
+/// Ephemeral local telemetry. A prepared worker does not have an allocated cache yet.
+public struct NativeEngineMemory: Codable, Sendable, Equatable {
+    public enum State: String, Codable, Sendable {
+        case ready, loading, insufficient, streaming, resident, unknown
+    }
+    public let minimumBytes, availableBytes: Int64
+    public let state: State
+    public let window: Int?
+    public let cacheBytes: Int64?
+}
+
 /// A read-only selection from a verified catalog. Only the host resolves asset locations.
 public struct NativeModelPackageOption: Codable, Sendable, Equatable, Identifiable {
     public var id: String { combinationId }
@@ -731,7 +742,7 @@ public struct NativeModelPackageOption: Codable, Sendable, Equatable, Identifiab
 
 #if os(macOS)
 public enum NativePackageAction: Sendable {
-    case catalog, preview(String, String, URL?, mirror: String? = nil), confirm(String), job(String), cancel(String), rollback(String)
+    case catalog, checkUpdates, preview(String, String, URL?, mirror: String? = nil), confirm(String), job(String), cancel(String), rollback(String)
 }
 
 public struct NativePackageReply: Decodable, Sendable {
@@ -744,6 +755,8 @@ public struct NativePackageReply: Decodable, Sendable {
     }
     public let localWeights: [LocalWeights]?
     public let installedComponents: [String]?
+    public let canCheckUpdates, updated: Bool?
+    public let catalogRevision: Int?
     public let components: [String]?
     public struct Active: Decodable, Sendable {
         public let current: String
@@ -752,6 +765,7 @@ public struct NativePackageReply: Decodable, Sendable {
         public let combinationIds: [String]?
         public let previousCombinationIds: [String]?
         public let modelIdsByCombination: [String: [String]]?
+        public let updates: [String: [String]]?
     }
     public struct Job: Decodable, Sendable {
         public let jobId, workspaceId, scope, status: String
@@ -1455,6 +1469,7 @@ public final class NativeChatWorkspace {
     public var modelSetupRequired = false
     public var modelPackageOptions: [NativeModelPackageOption] = []
     #if os(macOS)
+    public var modelMemory: [String: NativeEngineMemory] = [:]
     public var managePackages: (@MainActor (NativePackageAction) async throws -> NativePackageReply)?
     public var manageAgent: (@MainActor (AgentControlRequest) async throws -> NativeAgentControl)?
     public var agentReviewRunID: UUID?
