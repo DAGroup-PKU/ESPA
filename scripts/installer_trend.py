@@ -74,7 +74,7 @@ def render(points):
     def y(n):
         return 245 - (n - bottom) / (top - bottom) * 154
 
-    title = f"ESPA cumulative downloads: {high:,}"
+    title = f"ESPA · GitHub installer downloads · {high:,} total"
     description = (f"{low:,} on {first:%Y-%m-%d %H:%M} to {high:,} on "
                    f"{last:%Y-%m-%d %H:%M} (UTC+8).")
     svg = [f"""<svg xmlns="http://www.w3.org/2000/svg" width="860" height="304" viewBox="0 0 860 304" role="img" aria-labelledby="title desc">
@@ -98,8 +98,8 @@ text {{ fill:#182839; font-size:15px }}
 }}
 </style>
 <rect class="panel" x="1" y="1" width="858" height="302" rx="14"/>
-<text x="25" y="38" style="font-size:22px;font-weight:650">Cumulative downloads</text>
-<text x="25" y="64" class="note">ESPA · {last:%d %b %Y} · UTC+8</text>
+<text x="25" y="38" style="font-size:22px;font-weight:650">GitHub installer downloads</text>
+<text x="25" y="64" class="note">ESPA · Cumulative total · {last:%d %b %Y} · UTC+8</text>
 <text x="832" y="56" text-anchor="end" style="font-size:38px;font-weight:650">{high:,}</text>"""]
     left, right = max(66, 24 + len(f"{top:,}") * 10), 823
     for n in range(bottom, top + 1, step):

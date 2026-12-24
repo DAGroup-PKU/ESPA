@@ -7,16 +7,38 @@
   <a href="https://github.com/DAGroup-PKU/ESPA"><img src="assets/readme-nav/github.svg" width="116" height="40" alt="GitHub"></a> &nbsp;
   <a href="https://arxiv.org/abs/2612.29160"><img src="assets/readme-nav/arxiv.svg" width="100" height="40" alt="arXiv:2612.29160"></a> &nbsp;
   <a href="https://huggingface.co/collections/DAGroup-PKU/espa"><img src="assets/readme-nav/hugging-face.svg" width="154" height="40" alt="Hugging Face"></a> &nbsp;
-  <a href="https://github.com/DAGroup-PKU/ESPA/releases/latest"><img src="assets/readme-nav/download.svg" width="138" height="40" alt="Download ESPA"></a>
+  <a href="#downloads"><img src="assets/readme-nav/download.svg" width="138" height="40" alt="Download ESPA"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/DAGroup-PKU/ESPA/blob/installer-stats/downloads.json"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FDAGroup-PKU%2FESPA%2Finstaller-stats%2Fdownloads.json&amp;query=%24.total&amp;label=GitHub%20installer%20downloads&amp;labelColor=28364A&amp;color=167C80&amp;style=for-the-badge&amp;cacheSeconds=3600" alt="GitHub installer downloads" height="28"></a>
 </p>
 
 # ESPA
 
 ## 🔥 News
 
-**[ESPA 0.5.1 — macOS Update](https://github.com/DAGroup-PKU/ESPA/releases/tag/0.5.1)** brings ESPA for Mac 2.3.0 (Build 32) to Apple silicon. It includes LUMI Core 0.1.16, a local model library and automatic context management for long conversations. [Download the DMG](https://github.com/DAGroup-PKU/ESPA/releases/download/0.5.1/ESPA-2.3.0-32-macOS-arm64.dmg) or [get the App ZIP](https://github.com/DAGroup-PKU/ESPA/releases/download/0.5.1/ESPA-2.3.0-32-macOS-arm64.zip). Windows, Linux and RTX Spark keep their existing builds.
+**[ESPA 0.5.1 — macOS Update](https://github.com/DAGroup-PKU/ESPA/releases/tag/0.5.1)** brings ESPA for Mac 2.3.0 (Build 32) to Apple silicon. It includes LUMI Core 0.1.16, a local model library and automatic context management for long conversations. Windows, Linux and RTX Spark keep their existing builds. [Download from GitHub or Hugging Face](#downloads).
 
 The [ESPAxLUMI technical report](https://arxiv.org/abs/2612.29160) and [project page](https://dagroup-pku.github.io/ESPAxLUMI.github.io/) have been released.
+
+<a id="downloads"></a>
+
+## Download ESPA
+
+Choose one mirror per file. The DMG and App ZIP both contain **ESPA.app**. On Mac, download either one.
+
+| Platform | Build | GitHub | Hugging Face |
+| --- | --- | --- | --- |
+| **macOS 26.2+ · Apple silicon** | 2.3.0 · 32 | [DMG · 252 MB](https://github.com/DAGroup-PKU/ESPA/releases/download/0.5.1/ESPA-2.3.0-32-macOS-arm64.dmg) | [DMG · 252 MB](https://huggingface.co/buckets/DAGroup-PKU/ESPA-installers/resolve/ESPA-2.3.0-32-macOS-arm64.dmg) |
+| **macOS 26.2+ · Apple silicon** | 2.3.0 · 32 | [App ZIP · 234 MB](https://github.com/DAGroup-PKU/ESPA/releases/download/0.5.1/ESPA-2.3.0-32-macOS-arm64.zip) | [App ZIP · 234 MB](https://huggingface.co/buckets/DAGroup-PKU/ESPA-installers/resolve/ESPA-2.3.0-32-macOS-arm64.zip) |
+| **Windows · x64** | 0.4.10-r2 | [EXE · 168 MB](https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10-r2/OpenESPA-0.4.10-r2-windows-x64.exe) | [EXE · 168 MB](https://huggingface.co/buckets/DAGroup-PKU/ESPA-installers/resolve/OpenESPA-0.4.10-r2-windows-x64.exe) |
+| **Linux · x86-64** | 0.4.10-r2 | [RUN · 583 MB](https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10-r2/OpenESPA-0.4.10-r2-linux-x64.run) | [RUN · 583 MB](https://huggingface.co/buckets/DAGroup-PKU/ESPA-installers/resolve/OpenESPA-0.4.10-r2-linux-x64.run) |
+| **RTX Spark · Windows 11 ARM64** | 0.4.10-r2 | [TAR.GZ · 70 MB](https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10-r2/LUMI-0.4.10-r2-rtx-spark-windows-arm64.tar.gz) | [TAR.GZ · 70 MB](https://huggingface.co/buckets/DAGroup-PKU/ESPA-installers/resolve/LUMI-0.4.10-r2-rtx-spark-windows-arm64.tar.gz) |
+
+[Installer checksums (SHA-256)](https://huggingface.co/buckets/DAGroup-PKU/ESPA-installers/resolve/SHA256SUMS) · [Mac checksums including the source ZIP](https://github.com/DAGroup-PKU/ESPA/releases/download/0.5.1/SHA256SUMS) · [Mac 0.4.10.3 archive](https://huggingface.co/buckets/DAGroup-PKU/ESPA-installers/tree/archive/macOS/0.4.10.3)
+
+[Installation instructions](#quick-start) · [GitHub download history](#installer-downloads)
 
 ## 📢 Overview
 
@@ -61,7 +83,7 @@ Click the preview to watch the 80-second demo. [More use cases on the project pa
 
 **Windows x64 and Linux x86-64** packages target NVIDIA SM120 GPUs with a CUDA 13-compatible driver. First launch downloads the matching dependencies. When ESPA opens, choose a local model in the chat model picker.
 
-**RTX Spark (Windows ARM64)** users can download the [standalone ESPA package](https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10-r2/LUMI-0.4.10-r2-rtx-spark-windows-arm64.tar.gz). The archive includes the workspace, launcher, and native LUMI engine.
+**RTX Spark (Windows ARM64)** users can download the [standalone ESPA package](#downloads). The archive includes the workspace, launcher, and native LUMI engine.
 
 The [iPhone source snapshot](#start-iphone) is incomplete. For desktop installation, use the package for your platform below.
 
@@ -72,7 +94,9 @@ The [iPhone source snapshot](#start-iphone) is incomplete. For desktop installat
 
 **ESPA for Mac 2.3.0 · Build 32** requires an Apple silicon Mac running macOS 26.2 or later.
 
-[DMG · 252 MB](https://github.com/DAGroup-PKU/ESPA/releases/download/0.5.1/ESPA-2.3.0-32-macOS-arm64.dmg) · [App ZIP · 234 MB](https://github.com/DAGroup-PKU/ESPA/releases/download/0.5.1/ESPA-2.3.0-32-macOS-arm64.zip) · [SHA-256 checksums](https://github.com/DAGroup-PKU/ESPA/releases/download/0.5.1/SHA256SUMS) · [Mac source ZIP](https://github.com/DAGroup-PKU/ESPA/releases/download/0.5.1/ESPA-2.3.0-32-Mac-source.zip)
+**DMG** · [GitHub](https://github.com/DAGroup-PKU/ESPA/releases/download/0.5.1/ESPA-2.3.0-32-macOS-arm64.dmg) · [Hugging Face](https://huggingface.co/buckets/DAGroup-PKU/ESPA-installers/resolve/ESPA-2.3.0-32-macOS-arm64.dmg) &nbsp; **App ZIP** · [GitHub](https://github.com/DAGroup-PKU/ESPA/releases/download/0.5.1/ESPA-2.3.0-32-macOS-arm64.zip) · [Hugging Face](https://huggingface.co/buckets/DAGroup-PKU/ESPA-installers/resolve/ESPA-2.3.0-32-macOS-arm64.zip)
+
+[SHA-256 checksums](https://github.com/DAGroup-PKU/ESPA/releases/download/0.5.1/SHA256SUMS) · [Mac source ZIP](https://github.com/DAGroup-PKU/ESPA/releases/download/0.5.1/ESPA-2.3.0-32-Mac-source.zip)
 
 1. Choose **either the DMG or the App ZIP**. Open the disk image or extract the ZIP, then drag **ESPA.app** into Applications. If you have an older app with the same name, keep a copy before replacing it.
 2. In ESPA, open **Models → Local Model Library**. Match your model and weight format. Select **安装加速包** (Install Accelerator) and choose [GitHub](https://github.com/DAGroup-PKU/ESPA/releases/tag/lumi-macos-0.1.16) or [Hugging Face](https://huggingface.co/buckets/DAGroup-PKU/LUMI-engines/tree/macOS).
@@ -100,7 +124,7 @@ grep -F '  ESPA-2.3.0-32-macOS-arm64.zip' SHA256SUMS | shasum -a 256 -c -
 
 <a id="start-linux"></a>
 
-Download the [Linux x86-64 installer](https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10-r2/OpenESPA-0.4.10-r2-linux-x64.run), then run this command in your download directory. Use the same command to reopen ESPA.
+Download the Linux x86-64 installer ([GitHub](https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10-r2/OpenESPA-0.4.10-r2-linux-x64.run) · [Hugging Face](https://huggingface.co/buckets/DAGroup-PKU/ESPA-installers/resolve/OpenESPA-0.4.10-r2-linux-x64.run)), then run this command in your download directory. Use the same command to reopen ESPA.
 
 ```bash
 bash OpenESPA-0.4.10-r2-linux-x64.run
@@ -113,7 +137,7 @@ bash OpenESPA-0.4.10-r2-linux-x64.run
 
 <a id="start-windows"></a>
 
-Download and double-click the [Windows x64 installer](https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10-r2/OpenESPA-0.4.10-r2-windows-x64.exe). Leave **Open ESPA** selected at the end of setup. For later launches, choose **OpenESPA** from the Start menu.
+Download and double-click the Windows x64 installer ([GitHub](https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10-r2/OpenESPA-0.4.10-r2-windows-x64.exe) · [Hugging Face](https://huggingface.co/buckets/DAGroup-PKU/ESPA-installers/resolve/OpenESPA-0.4.10-r2-windows-x64.exe)). Leave **Open ESPA** selected at the end of setup. For later launches, choose **OpenESPA** from the Start menu.
 
 </details>
 
@@ -122,7 +146,7 @@ Download and double-click the [Windows x64 installer](https://github.com/DAGroup
 
 <a id="start-rtx-spark"></a>
 
-Download the [RTX Spark package](https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10-r2/LUMI-0.4.10-r2-rtx-spark-windows-arm64.tar.gz) on a Windows 11 ARM64 system with a CUDA 13.4-compatible NVIDIA driver.
+Download the RTX Spark package ([GitHub](https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10-r2/LUMI-0.4.10-r2-rtx-spark-windows-arm64.tar.gz) · [Hugging Face](https://huggingface.co/buckets/DAGroup-PKU/ESPA-installers/resolve/LUMI-0.4.10-r2-rtx-spark-windows-arm64.tar.gz)) on a Windows 11 ARM64 system with a CUDA 13.4-compatible NVIDIA driver.
 
 1. Extract the entire archive to a writable folder on a local drive.
 2. Open the extracted **OpenESPA** folder and double-click **espa.cmd**.
@@ -152,6 +176,7 @@ This checkout contains [Apple client code](apps/espa-apple/client) and [iPhone m
 ## 🧭 Contents
 
 - [News](#-news)
+- [Downloads](#downloads)
 - [Overview](#-overview)
 - [Community](#community)
 - [Demo](#-demo)
@@ -162,6 +187,7 @@ This checkout contains [Apple client code](apps/espa-apple/client) and [iPhone m
   - [Mac inference measurements](#mac-inference-measurements)
 - [Acceleration techniques](#acceleration-techniques)
 - [Weight preparation](#weight-preparation)
+- [GitHub installer downloads](#installer-downloads)
 - [Interfaces and documentation](#interfaces-and-documentation)
 - [Operator-level generic deployment (Beta)](#operator-level-generic-deployment-beta)
 - [License and attribution](#license-and-attribution)
@@ -303,7 +329,7 @@ A ✓ marks a device that can run the model locally at that precision. Devices a
 </tbody>
 </table>
 
-<sup>*</sup> The Mac benchmarks for [GLM-5.3 Q2_K/Q8_0](https://github.com/SemiCed/LUMI-on-Mac/blob/feat/glm-5.3-full-gguf/experiments/glm53-full/README.md) and [Qwen3.8 DownLS](https://github.com/SemiCed/LUMI-on-Mac/blob/feat/qwen3.8-flash-next-q2-rank-single/experiments/qwen-adapter-cache/projection-optimization/optimization-summary.zh-CN.md) used locally converted or refitted weights. The links in those two cells provide the starting checkpoint.
+<sup>*</sup> The Mac benchmarks for [GLM-5.3 Q2_K/Q8_0](#mac-inference-measurements) and [Qwen3.8 DownLS](#mac-inference-measurements) used locally converted or refitted weights. The links in those two cells provide the starting checkpoint.
 
 <a id="hardware-and-storage"></a>
 
@@ -327,7 +353,7 @@ A ✓ marks a device that can run the model locally at that precision. Devices a
 - **DeepSeek.** For Flash-1017 at 2.00 bpw, download the five IQ2_XXS shards and the shared Engram file. For V4 Pro, the links point to the 0813 release. The published LUMI performance figures use the original V4 Pro checkpoint. [Flash conversion](docs/deepseek-v41-flash.md#gsq-rco-200-bpw-gguf) · [Pro measurement setup](docs/performance-5090-laptop-pro-20261107.md)
 - **Qwen3.8.** PA downloads both IQ3_S shards and the matching tokenizer and configuration. For a manual download, get the [tokenizer and configuration](https://huggingface.co/Qwen/Qwen3.8-Flash-Next/tree/main) as well. [RTX Spark setup](#start-rtx-spark)
 - **MiniCPM.** Download the complete LES folder with the main GGUF, projector, expert manifest, and 40 expert shards. The iPhone app verifies and loads this package directly. [MiniCPM setup](apps/iphone/docs/MiniCPM-LES.md)
-- **Runner details.** On Linux, GLM-5.3-Flash NVFP4 and Qwen3.6 NVFP4 use the beta deployment optimizer. For GLM-5.3-Flash mixed Q2 on Mac, the public download uses the same expert types as the locally quantized benchmark with different calibration. [Linux validation](docs/generic-normalization-progress.md) · [Mac GLM Flash benchmark](https://github.com/SemiCed/LUMI-on-Mac/blob/feat/glm-5.3-q2/experiments/glm-5.3-flash/README.md) · [LFM on iPhone](apps/iphone/docs/LargeModels.md) · [Other engine-supported models](docs/models.md)
+- **Runner details.** On Linux, GLM-5.3-Flash NVFP4 and Qwen3.6 NVFP4 use the beta deployment optimizer. For GLM-5.3-Flash mixed Q2 on Mac, the public download uses the same expert types as the locally quantized benchmark with different calibration. [Linux validation](docs/generic-normalization-progress.md) · [Mac GLM Flash benchmark](#mac-inference-measurements) · [LFM on iPhone](apps/iphone/docs/LargeModels.md) · [Other engine-supported models](docs/models.md)
 
 </details>
 
@@ -734,6 +760,18 @@ Prefill and decode throughput are measured in tokens per second. Unless noted, p
 - **Prepare NVIDIA weights once.** In PA, select **Convert to FTW** and choose an empty output directory. For an existing FTW, select **Load & use**. After verification and a successful load, you can delete the source download. Keep the complete FTW directory. [Conversion guide](apps/companion/README.md#choose-and-load-a-model)
 - **Muse Spark Open.** PA prepares an extra **24.01 GiB** of FP8 expert weights by default. When loading an FTW without them, select **Use original** to keep the BF16 boundary experts. [Muse setup](apps/companion/README.md#muse-spark-open)
 - **MiniCPM on iPhone.** Reserve **18 GiB** and load the LES package directly. Keep the main GGUF, projector, and expert folder together. [iPhone setup](apps/iphone/docs/MiniCPM-LES.md)
+
+<a id="installer-downloads"></a>
+
+## GitHub installer downloads
+
+The badge and chart track cumulative GitHub Release downloads for current and earlier ESPA installers, including the standalone RTX Spark package. Repeat and automated downloads count. Direct Hugging Face downloads, source archives, model weights and per-model accelerators are excluded.
+
+The chart uses Beijing time (UTC+8). Each file’s first data point includes its earlier downloads. The [workflow](https://github.com/DAGroup-PKU/ESPA/actions/workflows/installer-downloads.yml) checks for changes hourly.
+
+[![Cumulative ESPA installer downloads on GitHub over time](https://raw.githubusercontent.com/DAGroup-PKU/ESPA/installer-stats/downloads.svg)](https://github.com/DAGroup-PKU/ESPA/blob/installer-stats/history.csv)
+
+[Open chart](https://raw.githubusercontent.com/DAGroup-PKU/ESPA/installer-stats/downloads.svg) · [History (CSV)](https://github.com/DAGroup-PKU/ESPA/blob/installer-stats/history.csv) · [Counts by file (JSON)](https://github.com/DAGroup-PKU/ESPA/blob/installer-stats/downloads.json)
 
 <a id="interfaces-and-documentation"></a>
 

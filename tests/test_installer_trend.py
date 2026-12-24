@@ -30,7 +30,7 @@ class InstallerTrendTest(unittest.TestCase):
             self.assertEqual(original, {p.name: p.read_bytes() for p in folder.iterdir()})
             self.assertEqual(ledger.read_text(), '{"total": 67}')
             svg = ET.parse(folder / "downloads.svg")
-            self.assertIn("67", svg.findtext("{*}title"))
+            self.assertEqual(svg.findtext("{*}title"), "ESPA · GitHub installer downloads · 67 total")
 
     def test_flat_days_use_beijing_midnight(self):
         points = [(START, 65)]
