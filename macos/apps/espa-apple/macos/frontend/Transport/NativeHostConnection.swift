@@ -178,7 +178,9 @@ final class NativeHostClient {
             workspaceId = workspace
             switch operation {
             case .catalog: action = "packageCatalog"
-            case .checkUpdates: action = "packageCheckUpdates"
+            case let .checkUpdates(selectedMirror):
+                action = "packageCheckUpdates"
+                mirror = selectedMirror
             case let .preview(combination, mode, folder, selectedMirror):
                 action = "packagePreview"
                 mirror = selectedMirror

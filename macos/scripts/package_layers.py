@@ -304,8 +304,14 @@ class ArchiveDelivery:
 
     @staticmethod
     def mirrored(row):
-        # The signed tag reserves a namespace for GitHub-only releases.
-        return not row["tag"].startswith("lumi-github-")
+        # Revision 22 predates the Q2 mirror. Keep the original signed tag and
+        # only enable its verified archive, not other GitHub-only releases.
+        if not row["tag"].startswith("lumi-github-"):
+            return True
+        return (row["id"] == "lumi-qwen38-gsqrco" and row["version"] == "1.1.1"
+                and row["tag"] == "lumi-github-qwen38-gsqrco-macos-1.1.1"
+                and row["asset"] == "lumi-qwen38-gsqrco-1.1.1-macos-arm64.tar.gz"
+                and row["sha256"] == "7e2208c499f3a573845a6bd1572ae47b2044d4043dba7ac279d528a30e8b5ae2")
 
     def estimates(self, catalog):
         sizes = {(r["id"], r["version"]): r["bytes"] for r in self.parts.values()}

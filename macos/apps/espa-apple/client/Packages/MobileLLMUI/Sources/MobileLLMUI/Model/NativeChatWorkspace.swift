@@ -742,7 +742,7 @@ public struct NativeModelPackageOption: Codable, Sendable, Equatable, Identifiab
 
 #if os(macOS)
 public enum NativePackageAction: Sendable {
-    case catalog, checkUpdates, preview(String, String, URL?, mirror: String? = nil), confirm(String), job(String), cancel(String), rollback(String)
+    case catalog, checkUpdates(mirror: String), preview(String, String, URL?, mirror: String? = nil), confirm(String), job(String), cancel(String), rollback(String)
 }
 
 public struct NativePackageReply: Decodable, Sendable {

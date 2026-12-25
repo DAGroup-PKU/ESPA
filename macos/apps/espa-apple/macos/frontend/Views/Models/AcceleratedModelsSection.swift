@@ -260,14 +260,14 @@ struct ModelPackageOptionsView: View {
         }
     }
 
-    private func checkUpdates() {
+    private func checkUpdates(mirror: String) {
         guard !sending, let manage = workspace.managePackages else { return }
         sending = true
         notice = nil
         Task {
             defer { sending = false; revision += 1 }
             do {
-                let result = try await manage(.checkUpdates)
+                let result = try await manage(.checkUpdates(mirror: mirror))
                 notice = result.updated == true ? interfaceText("已验证新目录。查看模型卡片，确认后才会安装。") : interfaceText("已是最新签名目录。")
             } catch {
                 notice = interfaceText("未能获取兼容的签名目录，保留当前安装。")
@@ -574,10 +574,16 @@ struct ModelPackageOptionsView: View {
                     .font(.system(.caption, design: .monospaced)).textSelection(.enabled)
             }
             if canCheckUpdates {
-                Button(interfaceText("检查加速包更新"), systemImage: "arrow.clockwise") { checkUpdates() }
-                    .disabled(sending || job?.running == true)
-                    .help(interfaceText("从 GitHub 获取签名目录，不自动安装。"))
-                    .accessibilityIdentifier("espa.models.check-updates")
+                Menu {
+                    Button("GitHub") { checkUpdates(mirror: "github") }
+                    Button("Hugging Face") { checkUpdates(mirror: "huggingface") }
+                } label: {
+                    Label(interfaceText("检查加速包更新"), systemImage: "arrow.clockwise")
+                }
+                .fixedSize()
+                .disabled(sending || job?.running == true)
+                .help(interfaceText("从所选来源获取签名目录，不自动安装。"))
+                .accessibilityIdentifier("espa.models.check-updates")
             }
             if workspace.managePackages == nil { Text("当前只能浏览模型。请检查本机模型服务。") }
             else if installed == nil && notice == nil { ProgressView("正在检查安装状态…").controlSize(.small) }

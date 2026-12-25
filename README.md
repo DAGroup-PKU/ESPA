@@ -18,7 +18,7 @@
 
 ## 🔥 News
 
-**[ESPA for Mac 2.3.1 (Build 34)](https://github.com/DAGroup-PKU/ESPA/releases/tag/macos-2.3.1)** includes LUMI Core 1.1.0. The [Qwen3.8 Flash-Next Q2 accelerator 1.1.1](https://github.com/DAGroup-PKU/ESPA/releases/tag/lumi-github-qwen38-gsqrco-macos-1.1.1) adjusts its expert cache to the memory budget, available memory and context length. The other 13 accelerators keep their existing downloads. [Download ESPA](#downloads).
+**[ESPA for Mac 2.3.1 (Build 35)](https://github.com/DAGroup-PKU/ESPA/releases/tag/macos-2.3.1-35)** lets you check for signed accelerator updates and install [Qwen3.8 Flash-Next Q2 1.1.1](https://github.com/DAGroup-PKU/ESPA/releases/tag/lumi-github-qwen38-gsqrco-macos-1.1.1) from GitHub or Hugging Face. It keeps the LUMI Core 1.1.0 included in Build 34. [Download ESPA](#downloads).
 
 The [ESPAxLUMI technical report](https://arxiv.org/abs/2612.29160) and [project page](https://dagroup-pku.github.io/ESPAxLUMI.github.io/) have been released.
 
@@ -30,13 +30,13 @@ Choose one mirror per file. The DMG and App ZIP both contain **ESPA.app**. On Ma
 
 | Platform | Build | GitHub | Hugging Face |
 | --- | --- | --- | --- |
-| **macOS 26.2+ · Apple silicon** | 2.3.1 · 34 | [DMG · 251 MB](https://github.com/DAGroup-PKU/ESPA/releases/download/macos-2.3.1/ESPA-2.3.1-34-macOS-arm64.dmg) | — |
-| **macOS 26.2+ · Apple silicon** | 2.3.1 · 34 | [App ZIP · 233 MB](https://github.com/DAGroup-PKU/ESPA/releases/download/macos-2.3.1/ESPA-2.3.1-34-macOS-arm64.zip) | — |
+| **macOS 26.2+ · Apple silicon** | 2.3.1 · 35 | [DMG · 251 MB](https://github.com/DAGroup-PKU/ESPA/releases/download/macos-2.3.1-35/ESPA-2.3.1-35-macOS-arm64.dmg) | [DMG · 251 MB](https://huggingface.co/buckets/DAGroup-PKU/ESPA-installers/resolve/ESPA-2.3.1-35-macOS-arm64.dmg) |
+| **macOS 26.2+ · Apple silicon** | 2.3.1 · 35 | [App ZIP · 233 MB](https://github.com/DAGroup-PKU/ESPA/releases/download/macos-2.3.1-35/ESPA-2.3.1-35-macOS-arm64.zip) | [App ZIP · 233 MB](https://huggingface.co/buckets/DAGroup-PKU/ESPA-installers/resolve/ESPA-2.3.1-35-macOS-arm64.zip) |
 | **Windows · x64** | 0.4.10-r2 | [EXE · 168 MB](https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10-r2/OpenESPA-0.4.10-r2-windows-x64.exe) | [EXE · 168 MB](https://huggingface.co/buckets/DAGroup-PKU/ESPA-installers/resolve/OpenESPA-0.4.10-r2-windows-x64.exe) |
 | **Linux · x86-64** | 0.4.10-r2 | [RUN · 583 MB](https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10-r2/OpenESPA-0.4.10-r2-linux-x64.run) | [RUN · 583 MB](https://huggingface.co/buckets/DAGroup-PKU/ESPA-installers/resolve/OpenESPA-0.4.10-r2-linux-x64.run) |
 | **RTX Spark · Windows 11 ARM64** | 0.4.10-r2 | [TAR.GZ · 70 MB](https://github.com/DAGroup-PKU/ESPA/releases/download/0.4.10-r2/LUMI-0.4.10-r2-rtx-spark-windows-arm64.tar.gz) | [TAR.GZ · 70 MB](https://huggingface.co/buckets/DAGroup-PKU/ESPA-installers/resolve/LUMI-0.4.10-r2-rtx-spark-windows-arm64.tar.gz) |
 
-[Hugging Face checksums](https://huggingface.co/buckets/DAGroup-PKU/ESPA-installers/resolve/SHA256SUMS) · [Mac checksums including the source ZIP](https://github.com/DAGroup-PKU/ESPA/releases/download/macos-2.3.1/SHA256SUMS) · [Mac 0.4.10.3 archive](https://huggingface.co/buckets/DAGroup-PKU/ESPA-installers/tree/archive/macOS/0.4.10.3)
+[Hugging Face installer checksums](https://huggingface.co/buckets/DAGroup-PKU/ESPA-installers/resolve/SHA256SUMS) · [Mac checksums including the source ZIP](https://github.com/DAGroup-PKU/ESPA/releases/download/macos-2.3.1-35/SHA256SUMS) · [Mac 2.3.1 Build 34 archive](https://huggingface.co/buckets/DAGroup-PKU/ESPA-installers/tree/archive/macOS/2.3.1-34) · [Mac 0.4.10.3 archive](https://huggingface.co/buckets/DAGroup-PKU/ESPA-installers/tree/archive/macOS/0.4.10.3)
 
 [Installation instructions](#quick-start) · [GitHub download history](#installer-downloads)
 
@@ -92,17 +92,17 @@ The [iPhone source snapshot](#start-iphone) is incomplete. For desktop installat
 
 <a id="start-mac"></a>
 
-**ESPA for Mac 2.3.1 · Build 34** requires an Apple silicon Mac running macOS 26.2 or later.
+**ESPA for Mac 2.3.1 · Build 35** requires an Apple silicon Mac running macOS 26.2 or later.
 
-[DMG on GitHub](https://github.com/DAGroup-PKU/ESPA/releases/download/macos-2.3.1/ESPA-2.3.1-34-macOS-arm64.dmg) · [App ZIP on GitHub](https://github.com/DAGroup-PKU/ESPA/releases/download/macos-2.3.1/ESPA-2.3.1-34-macOS-arm64.zip) · [Previous Mac release](https://github.com/DAGroup-PKU/ESPA/releases/tag/0.5.1)
+**DMG** · [GitHub](https://github.com/DAGroup-PKU/ESPA/releases/download/macos-2.3.1-35/ESPA-2.3.1-35-macOS-arm64.dmg) · [Hugging Face](https://huggingface.co/buckets/DAGroup-PKU/ESPA-installers/resolve/ESPA-2.3.1-35-macOS-arm64.dmg) &nbsp; **App ZIP** · [GitHub](https://github.com/DAGroup-PKU/ESPA/releases/download/macos-2.3.1-35/ESPA-2.3.1-35-macOS-arm64.zip) · [Hugging Face](https://huggingface.co/buckets/DAGroup-PKU/ESPA-installers/resolve/ESPA-2.3.1-35-macOS-arm64.zip)
 
-[SHA-256 checksums](https://github.com/DAGroup-PKU/ESPA/releases/download/macos-2.3.1/SHA256SUMS) · [Mac source ZIP](https://github.com/DAGroup-PKU/ESPA/releases/download/macos-2.3.1/ESPA-2.3.1-34-Mac-source.zip)
+[SHA-256 checksums](https://github.com/DAGroup-PKU/ESPA/releases/download/macos-2.3.1-35/SHA256SUMS) · [Same checksums on Hugging Face](https://huggingface.co/buckets/DAGroup-PKU/ESPA-installers/resolve/ESPA-2.3.1-35-SHA256SUMS) · Mac source ZIP · [GitHub](https://github.com/DAGroup-PKU/ESPA/releases/download/macos-2.3.1-35/ESPA-2.3.1-35-Mac-source.zip) · [Hugging Face](https://huggingface.co/buckets/DAGroup-PKU/ESPA-installers/resolve/ESPA-2.3.1-35-Mac-source.zip)
 
 1. Choose **either the DMG or the App ZIP**. Open the disk image or extract the ZIP, then drag **ESPA.app** into Applications. If you have an older app with the same name, keep a copy before replacing it.
-2. Open **Models → Local Model Library**, match your model and weight format, then choose **安装加速包** (Install Accelerator). [Qwen3.8 Flash-Next Q2 1.1.1](https://github.com/DAGroup-PKU/ESPA/releases/tag/lumi-github-qwen38-gsqrco-macos-1.1.1) is available from GitHub. The [other 13 accelerators](https://github.com/DAGroup-PKU/ESPA/releases/tag/lumi-macos-0.1.16) also support [Hugging Face](https://huggingface.co/buckets/DAGroup-PKU/LUMI-engines/tree/macOS).
+2. Open **Models → Local Model Library** and match your model and weight format. Choose **安装加速包** (Install Accelerator), then select GitHub or Hugging Face. [Qwen3.8 Flash-Next Q2 1.1.1](https://github.com/DAGroup-PKU/ESPA/releases/tag/lumi-github-qwen38-gsqrco-macos-1.1.1) is also [mirrored on Hugging Face](https://huggingface.co/buckets/DAGroup-PKU/LUMI-engines/tree/macOS/Qwen3.8-Flash-Next). The [other 13 accelerators](https://github.com/DAGroup-PKU/ESPA/releases/tag/lumi-macos-0.1.16) are unchanged.
 3. Select your local weights folder and wait for verification. Select **用于聊天** (For chat). Download model weights separately. If you only use an API model, skip steps 2 and 3 and configure the service under **Models**.
 
-**Local models.** ESPA includes LUMI Core 1.1.0. The model library shows memory requirements. For Qwen3.8 Flash-Next Q2, the expert cache can grow to 28 GiB within the engine budget. Actual capacity depends on available memory and context length. Use **检查加速包更新** to check the signed GitHub catalog. Confirm an update to install it. You can restore the previous configuration if one exists. Build 34 keeps the data location used by Builds 30–32. If upgrading from Build 29, select your local weights again.
+**Local models.** ESPA includes LUMI Core 1.1.0. The Qwen3.8 Flash-Next Q2 expert cache can grow to 28 GiB depending on memory and context length. Use **检查加速包更新** (Check for Accelerator Updates) and choose [GitHub](https://github.com/DAGroup-PKU/ESPA/releases/tag/lumi-macos-updates-1.1.0) or [Hugging Face](https://huggingface.co/buckets/DAGroup-PKU/LUMI-engines/tree/macOS/lumi-macos-updates-1.1.0). ESPA verifies the signed catalog before offering changes. Confirm an update to install it. You can restore the previous configuration if one exists. Build 35 keeps the data location used by Builds 30–34. Keep a backup of the old app when upgrading.
 
 **First launch.** This build uses ad hoc signing and has no Developer ID signature or Apple notarization. macOS may block the first launch. [About macOS security alerts](https://support.apple.com/en-us/102445)
 
@@ -110,9 +110,9 @@ To verify a download, save `SHA256SUMS` in the same folder, open Terminal there 
 
 ```bash
 # DMG
-grep -F '  ESPA-2.3.1-34-macOS-arm64.dmg' SHA256SUMS | shasum -a 256 -c -
+grep -F '  ESPA-2.3.1-35-macOS-arm64.dmg' SHA256SUMS | shasum -a 256 -c -
 # App ZIP
-grep -F '  ESPA-2.3.1-34-macOS-arm64.zip' SHA256SUMS | shasum -a 256 -c -
+grep -F '  ESPA-2.3.1-35-macOS-arm64.zip' SHA256SUMS | shasum -a 256 -c -
 ```
 
 [Build the Mac client from source](macos/README.md) · [Model installation protocol](macos/docs/espa-lumi-contract-v1.md) · [Third-party notices](macos/apps/espa-apple/THIRD_PARTY.md)

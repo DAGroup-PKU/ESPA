@@ -248,11 +248,15 @@ class Packages:
         self.signed_update = dict(data=base64.b64encode(raw).decode(), signature=base64.b64encode(signature).decode())
         self.plans.clear()
 
-    def check_updates(self):
+    def check_updates(self, mirror="github"):
+        check(mirror in ("github", "huggingface"), "invalid_source", 400)
         check(self.can_update(), "package_incompatible")
         check(not self.closing and not (self.worker and self.worker.is_alive()), "model_busy")
         core = next(p for p in self.catalog["components"] if p["id"] == "lumi-core")
-        origin = "https://github.com/DAGroup-PKU/ESPA/releases/download/lumi-macos-updates-" + core["version"] + "/"
+        # Fetch both members of the signed pair from the selected source.
+        channel = "lumi-macos-updates-" + core["version"] + "/"
+        origin = ("https://github.com/DAGroup-PKU/ESPA/releases/download/" if mirror == "github"
+                  else f"https://huggingface.co/buckets/{package_layers.MAC_BUCKET}/resolve/macOS/") + channel
         try:
             with tempfile.TemporaryDirectory(dir=self.base) as tmp:
                 path = Path(tmp) / "model-catalog-v1.json"
@@ -761,8 +765,8 @@ class Packages:
                 check(is_uuid(job_id) and job_id in jobs and jobs[job_id]["workspaceId"] == self.workspace, "job_missing", 404)
                 return jobs[job_id]
             if action == "packageCheckUpdates":
-                validate(data, "")
-                return self.check_updates()
+                validate(data, "mirror" if "mirror" in data else "")
+                return self.check_updates(data.get("mirror", "github"))
             if action == "packageCatalog":
                 validate(data, "")
                 recent = max((j for j in jobs.values() if j["workspaceId"] == self.workspace),
