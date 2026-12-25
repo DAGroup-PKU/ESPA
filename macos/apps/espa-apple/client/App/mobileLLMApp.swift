@@ -21,6 +21,13 @@ import AppKit
 private final class DAPAApplicationDelegate: NSObject, NSApplicationDelegate {
     var flushComposerDrafts: (() async -> Void)?
 
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        // Restore an explicitly saved limit if the manager's profile was rebuilt.
+        if UserDefaults.standard.object(forKey: "lumiRAMPercent") != nil {
+            try? MemoryProbe.syncEnginePercent(MemoryProbe.enginePercent)
+        }
+    }
+
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard let flushComposerDrafts else { return .terminateNow }
         Task {

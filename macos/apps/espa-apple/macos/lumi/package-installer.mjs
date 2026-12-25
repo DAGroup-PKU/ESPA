@@ -6,6 +6,7 @@ import { once } from "node:events";
 import { setTimeout as delay } from "node:timers/promises";
 import { statfsSync } from "node:fs";
 import { homedir } from "node:os";
+import { bundledPackageOptions } from "./package-catalog.mjs";
 
 // Sizes only. The launcher cannot create new choices or relax hardware gates.
 export function deliveryOptions(options, state, freeBytes) {
@@ -53,6 +54,7 @@ export async function packageInstaller(fd, catalog) {
     get ready() { return service.available && state.manager && !state.switching; },
     get blocked() { return closed || state?.switching; },
     get generation() { return state?.active?.current; },
+    binding: id => state?.bindings?.[id],
     matches: (rows, rejections) => matchesPackageBindings(state.bindings, rows, rejections),
     busy: () => true,
     async request(body) {
@@ -62,7 +64,7 @@ export async function packageInstaller(fd, catalog) {
         const timer = setTimeout(() => {
           pending.delete(id);
           reject(Object.assign(new Error("package_timeout"), { status: 504 }));
-        }, 15000);
+        }, body.action === "packageCheckUpdates" ? 30000 : 15000);
         pending.set(id, value => {
           clearTimeout(timer);
           pending.delete(id);
@@ -89,13 +91,24 @@ export async function packageInstaller(fd, catalog) {
     const message = JSON.parse(line);
     if (message.state) {
       const start = !state?.switching && message.state.switching;
-      state = message.state;
+      const incoming = message.state;
+      if (incoming.signedUpdate && incoming.digest !== state?.digest) {
+        try {
+          const options = bundledPackageOptions(undefined, { ...incoming.signedUpdate, digest: incoming.digest });
+          const { bavail, bsize } = statfsSync(homedir());
+          catalog.packageOptions = deliveryOptions(options, incoming, bavail * bsize);
+        } catch {
+          socket.destroy();
+          return;
+        }
+      }
+      state = incoming;
       if (start && !draining) void drain();
     }
     pending.get(message.id)?.(message);
   });
   await initial;
-  if (catalog.packageOptions?.length && state?.delivery) {
+  if (catalog.packageOptions?.length && state?.delivery && !state.signedUpdate) {
     const { bavail, bsize } = statfsSync(homedir());
     catalog.packageOptions = deliveryOptions(catalog.packageOptions, state, bavail * bsize);
     // The isolated layer mirror contains no historical monolithic archives.

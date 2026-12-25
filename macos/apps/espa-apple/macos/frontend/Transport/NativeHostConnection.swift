@@ -149,6 +149,7 @@ final class NativeHostClient {
         var modelPackageAPI: Int? = nil
         var modelSetupRequired: Bool? = nil
         var modelPackageOptions: [NativeModelPackageOption]? = nil
+        var modelMemory: [String: NativeEngineMemory]? = nil
         var modelJobLookup: Bool? = nil
         var modelSourceAPI: Int? = nil
         var modelRuntimeAPI: Int? = nil
@@ -177,12 +178,14 @@ final class NativeHostClient {
             workspaceId = workspace
             switch operation {
             case .catalog: action = "packageCatalog"
+            case .checkUpdates: action = "packageCheckUpdates"
             case let .preview(combination, mode, folder, selectedMirror):
                 action = "packagePreview"
                 mirror = selectedMirror
                 combinationId = combination
-                scope = mode
-                source = .init(kind: mode == "components" ? "none" : folder == nil ? "download" : "local",
+                scope = mode == "upgrade" ? "full" : mode
+                let kind = mode == "upgrade" ? "upgrade" : mode == "components" ? "none" : folder == nil ? "download" : "local"
+                source = .init(kind: kind,
                                path: folder?.standardizedFileURL.path)
             case .job(let id): action = "packageJob"; jobId = id
             case .confirm(let id): action = "packageConfirm"; planId = id
@@ -740,6 +743,7 @@ final class NativeHostClient {
                 } else { workspace.managePackages = nil }
                 workspace.modelSetupRequired = localModels && catalog.modelSetupRequired == true
                 workspace.modelPackageOptions = localModels ? (catalog.modelPackageOptions ?? []) : []
+                workspace.modelMemory = localModels ? (catalog.modelMemory ?? [:]) : [:]
                 configureServiceAccounts(on: workspace, version: catalog.serviceAccountsVersion,
                                          local: endpoint.isLoopback && localCatalog) { [weak self] input, current in
                     guard let self else { throw ServiceAccountError.changed }
@@ -818,7 +822,9 @@ final class NativeHostClient {
                 workspace.workbenchOrigin = endpoint.displayName
                 #endif
                 if catalogFromCache == nil {
-                    let cached = try JSONEncoder().encode(catalog)
+                    var snapshot = catalog
+                    snapshot.modelMemory = nil
+                    let cached = try JSONEncoder().encode(snapshot)
                     if rosterDefaults.data(forKey: cacheKey) != cached {
                         rosterDefaults.set(cached, forKey: cacheKey)
                     }
@@ -1365,6 +1371,7 @@ final class NativeHostClient {
         workspace.modelSetupRequired = false
         workspace.modelPackageOptions = []
         #if os(macOS)
+        workspace.modelMemory = [:]
         workspace.managePackages = nil
         workspace.manageAgent = nil
         workspace.agentReviewRunID = nil

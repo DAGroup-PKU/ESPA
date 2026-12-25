@@ -157,6 +157,9 @@ extension MacModelManagementView {
                     }
                 }
                 Text(detail).scaledFont(.caption).foregroundStyle(.secondary)
+                if let memory = workspace.modelMemory[modelID] {
+                    EngineMemoryStatus(memory: memory)
+                }
                 if modern, let route {
                     HStack(spacing: 8) {
                         if let window = route.contextWindow, window > 0 {

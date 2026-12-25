@@ -61,7 +61,9 @@ function parse(bytes) {
 }
 
 function validateComponent(c) {
-  fields(c, ["id", "version", "tag", "asset", "bytes", "expandedBytes", "sha256", "manifestSha256", "requires"]);
+  const extended = c?.id === "lumi-core" && Object.hasOwn(c, "workerInterface");
+  fields(c, ["id", "version", "tag", "asset", "bytes", "expandedBytes", "sha256", "manifestSha256", "requires",
+    ...(extended ? ["workerInterface"] : [])]);
   string(c.id, id);
   string(c.version, version);
   string(c.tag, /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$/);
@@ -72,6 +74,36 @@ function validateComponent(c) {
   string(c.manifestSha256, digest);
   table(c.requires, ref);
   return key(c);
+}
+
+// Keep the original signed rows immutable. Only the bundled Core can authorize
+// a different dependency edge for a specific, previously reviewed archive.
+function effectiveDependencies(components) {
+  const cores = [...components.values()].filter(c => c.id === "lumi-core");
+  if (!cores.some(c => c.workerInterface !== undefined)) return null;
+  const [core] = cores;
+  requireValue(cores.length === 1 && core.requires.length === 0);
+  fields(core.workerInterface, ["api", "legacy"]);
+  requireValue(core.workerInterface.api === 1);
+  const legacy = table(core.workerInterface.legacy, row => {
+    fields(row, ["id", "version", "coreVersion", "sha256", "manifestSha256", "runnersSha256", "sourcesSha256"]);
+    string(row.id, id);
+    string(row.version, version);
+    string(row.coreVersion, version);
+    requireValue(row.id.startsWith("lumi-") && row.id !== core.id && row.coreVersion !== core.version);
+    for (const k of ["sha256", "manifestSha256", "runnersSha256", "sourcesSha256"]) string(row[k], digest);
+    return key(row);
+  });
+  const deps = new Map([[key(core), []]]);
+  for (const [k, worker] of components) {
+    if (worker === core) continue;
+    const approved = legacy.get(k);
+    if (approved) requireValue(worker.sha256 === approved.sha256 && worker.manifestSha256 === approved.manifestSha256);
+    requireValue(worker.requires.length === 1 && worker.requires[0].id === core.id &&
+      worker.requires[0].version === (approved?.coreVersion ?? core.version), "component_missing");
+    deps.set(k, [core]);
+  }
+  return deps;
 }
 
 function validateWeight(w) {
@@ -101,7 +133,7 @@ function validateWeight(w) {
   return w.weightsId;
 }
 
-function resolve(row, components, weights) {
+function resolve(row, components, weights, deps) {
   fields(row, ["combinationId", "variantId", "displayName", "weightsId", "runnerId", "minMacOS", "minMemoryBytes", "components"]);
   for (const field of ["combinationId", "variantId", "runnerId", "weightsId"]) string(row[field], id);
   string(row.displayName, /^[^\p{C}]{1,120}$/u);
@@ -109,9 +141,10 @@ function resolve(row, components, weights) {
   amount(row.minMemoryBytes);
   const refs = table(row.components, ref);
   requireValue(refs.size >= 2 && refs.has("lumi-core") && weights.has(row.weightsId));
+  if (deps) requireValue(refs.size === 2 && refs.has("lumi-" + row.runnerId));
   const parts = [...refs.values()].map(r => components.get(key(r)));
   for (const c of parts) {
-    requireValue(c && c.requires.every(r => refs.get(r.id)?.version === r.version), "component_missing");
+    requireValue(c && (deps?.get(key(c)) ?? c.requires).every(r => refs.get(r.id)?.version === r.version), "component_missing");
   }
   const weight = weights.get(row.weightsId);
   if (weight.repo.startsWith("local/")) {
@@ -130,12 +163,14 @@ export function verifyPackageCatalog(bytes, signature, publicKey, previous) {
     Buffer.isBuffer(signature) && signature.length === 64 && verify(null, bytes, publicKey, signature), "catalog_signature");
   const data = parse(bytes);
   fields(data, ["schemaVersion", "revision", "platform", "packageAPI", "testOnly", "components", "weights", "combinations"]);
-  requireValue(data.schemaVersion === 1 && data.packageAPI === 1 && data.platform === "macos-arm64" && data.testOnly === false);
+  requireValue(data.packageAPI === 1 && data.platform === "macos-arm64" && data.testOnly === false);
   const revision = amount(data.revision);
   const sha256 = createHash("sha256").update(bytes).digest("hex");
   if (previous) requireValue(revision > previous.revision || (revision === previous.revision &&
     sha256 === previous.sha256), "catalog_changed");
   const components = table(data.components, validateComponent);
+  const deps = effectiveDependencies(components);
+  requireValue(data.schemaVersion === (deps ? 2 : 1));
   const weights = table(data.weights, validateWeight);
   const combinations = new Map();
   const visitors = new Set(), visited = new Set();
@@ -144,13 +179,13 @@ export function verifyPackageCatalog(bytes, signature, publicKey, previous) {
     requireValue(!visitors.has(k), "dependency_cycle");
     requireValue(components.has(k), "component_missing");
     visitors.add(k);
-    for (const dependency of components.get(k).requires) visit(key(dependency));
+    for (const dependency of deps?.get(k) ?? components.get(k).requires) visit(key(dependency));
     visitors.delete(k);
     visited.add(k);
   }
   for (const k of components.keys()) visit(k);
   for (const [k, item] of table(data.combinations, c => c.combinationId)) {
-    combinations.set(k, resolve(item, components, weights));
+    combinations.set(k, resolve(item, components, weights, deps));
   }
   if (previous) {
     for (const [index, old] of [[components, previous.components], [weights, previous.weights]]) {
@@ -196,13 +231,23 @@ export function previewPackages(catalog, device, verified = new Set(), installed
 
 // All three files come from the app's signed resources. No test key or
 // network fallback is provided in a development build without a release catalog.
-export function bundledPackageOptions(root = new URL("./packages/", import.meta.url)) {
+export function bundledPackageOptions(root = new URL("./packages/", import.meta.url), update = null) {
   const file = name => new URL(name, root);
   const entries = ["model-catalog-v1.json", "model-catalog-v1.sig", "catalog-public.pem"].map(file);
   if (!entries.some(p => existsSync(p))) return [];
   const [bytes, signature, pem] = entries.map(p => readFileSync(p));
   requireValue(pem.toString("ascii").startsWith("-----BEGIN PUBLIC KEY-----"));
-  const catalog = verifyPackageCatalog(bytes, signature, createPublicKey(pem));
+  const publicKey = createPublicKey(pem);
+  let catalog = verifyPackageCatalog(bytes, signature, publicKey);
+  if (update) {
+    const fresh = verifyPackageCatalog(Buffer.from(update.data, "base64"),
+      Buffer.from(update.signature, "base64"), publicKey, catalog);
+    requireValue(fresh.sha256 === update.digest && fresh.revision > catalog.revision, "catalog_changed");
+    const core = rows => [...rows.components.values()].filter(c => c.id === "lumi-core");
+    requireValue(core(catalog).length === 1 && isDeepStrictEqual(core(fresh), core(catalog)), "core_conflict");
+    requireValue(isDeepStrictEqual(fresh.weights, catalog.weights), "weights_mismatch");
+    catalog = fresh;
+  }
   const macOS = process.platform === "darwin"
     ? execFileSync("/usr/bin/sw_vers", ["-productVersion"], { encoding: "utf8", timeout: 2000 }).trim()
     : "0.0.0";

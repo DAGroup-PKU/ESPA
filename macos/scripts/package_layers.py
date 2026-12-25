@@ -283,6 +283,13 @@ class ArchiveDelivery:
             check(isinstance(folder, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,95}", folder)
                   and ".." not in folder and not folder.endswith("."), "invalid_source")
 
+    def successor(self, catalog, digest):
+        """Keep the sealed mirrors, component identities and Core for this App generation."""
+        candidate = ArchiveDelivery(self.resources, catalog, digest, dict(
+            version=1, catalogSha256=digest, hfBucket=self.hf_bucket, modelFolders=self.folders))
+        check(self.builtin == candidate.builtin, "core_conflict")
+        return candidate
+
     def path(self, key, cache):
         if key in self.builtin:
             return self.resources / "builtin" / self.parts[key]["asset"]
@@ -295,11 +302,19 @@ class ArchiveDelivery:
             check(assets.valid(core, self.parts[key]), "digest_mismatch")
             yield core
 
+    @staticmethod
+    def mirrored(row):
+        # The signed tag reserves a namespace for GitHub-only releases.
+        return not row["tag"].startswith("lumi-github-")
+
     def estimates(self, catalog):
         sizes = {(r["id"], r["version"]): r["bytes"] for r in self.parts.values()}
+        mirrored = {r["id"]: self.mirrored(r) for r in self.parts.values()}
         return {c["combinationId"]: dict(
             packageBytes=sum(sizes[p["id"], p["version"]] for p in c["components"] if p["id"] != "lumi-core"),
-            scratchBytes=0, bundledCore=True, dualSource=True) for c in catalog["combinations"]}
+            scratchBytes=0, bundledCore=True,
+            dualSource=all(mirrored[p["id"]] for p in c["components"] if p["id"] != "lumi-core"))
+            for c in catalog["combinations"]}
 
     def plan(self, parts, cache):
         present, missing = {}, []
@@ -319,6 +334,7 @@ class ArchiveDelivery:
         row = self.parts[key]
         asset = row["asset"]
         if mirror == "huggingface":
+            check(self.mirrored(row), "invalid_source")
             folder = self.folders[row["id"]]
             return f"https://huggingface.co/buckets/{MAC_BUCKET}/resolve/macOS/{folder}/{asset}"
         check(mirror == "github", "invalid_source")

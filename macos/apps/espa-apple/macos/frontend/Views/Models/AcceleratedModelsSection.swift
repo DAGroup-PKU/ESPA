@@ -101,6 +101,47 @@ struct AcceleratedModelsSection: View {
     }
 }
 
+struct EngineMemoryStatus: View {
+    let memory: NativeEngineMemory
+
+    private func size(_ bytes: Int64) -> String {
+        String(format: "%.2f GiB", Double(bytes) / 1_073_741_824)
+    }
+
+    private var status: String {
+        switch memory.state {
+        case .ready: interfaceText("待加载 · 按本轮上下文自动分配")
+        case .loading: interfaceText("正在加载")
+        case .insufficient: interfaceText("可用预算不足")
+        case .resident: interfaceText("主分片常驻")
+        case .streaming: interfaceText("SSD 按需读取")
+        case .unknown: interfaceText("等待引擎状态")
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(interfaceText("最低引擎预算 \(size(memory.minimumBytes))（短上下文） · 当前可分配 \(size(memory.availableBytes))"))
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) { details }
+                VStack(alignment: .leading, spacing: 4) { details }
+            }
+            if memory.availableBytes < memory.minimumBytes {
+                Text(interfaceText("请释放内存，或在“引擎预算”中调整上限。")).foregroundStyle(.orange)
+            }
+        }
+        .font(.callout).foregroundStyle(.secondary).monospacedDigit()
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("espa.models.q2.memory")
+    }
+
+    @ViewBuilder private var details: some View {
+        Label(status, systemImage: "memorychip")
+        if let bytes = memory.cacheBytes, bytes > 0 { Text(interfaceText("专家缓存 \(size(bytes))")) }
+        if let window = memory.window { Text(interfaceText("已分配窗口 \(window) 词元")) }
+    }
+}
+
 /// The host supplies only verified combinations. Do not infer install permission from a preview.
 struct ModelPackageOptionsView: View {
     let container: AppContainer
@@ -109,6 +150,7 @@ struct ModelPackageOptionsView: View {
     @State private var active: NativePackageReply.Active?
     @State private var localWeights: [NativePackageReply.LocalWeights] = []
     @State private var installed: Set<String>?
+    @State private var canCheckUpdates = false
     private struct FolderInstall {
         let option: NativeModelPackageOption
         let folder: URL?
@@ -155,9 +197,16 @@ struct ModelPackageOptionsView: View {
                     notice = "未收到完整预览，请重新选择。"
                     return
                 }
-                let full = scope == "full"
+                let upgrade = scope == "upgrade"
+                let full = scope == "full" || upgrade
                 var lines: [String] = []
-                if full {
+                if upgrade {
+                    guard plan.weightsReused == true else { notice = interfaceText("无法复用已登记权重。"); return }
+                    if let component = option.components.first(where: { $0.hasPrefix("lumi-" + option.runnerId + "@") }) {
+                        lines.append(component)
+                    }
+                    lines.append(interfaceText("只更新加速包，保留当前 Core 和已登记权重。可以回滚至上一版本。"))
+                } else if full {
                     lines.append(folder.map { "本机权重 · " + $0.lastPathComponent } ?? "使用已识别的本机权重")
                 }
                 if download > 0 {
@@ -168,7 +217,7 @@ struct ModelPackageOptionsView: View {
                     lines.append("已找到所需组件，无需下载。额外需要 \(size(required))。")
                 }
                 lines.append(full ? "验证通过后启用，当前对话不会自动切换。" : "只安装加速包，不下载权重或切换模型。")
-                confirmation = Confirmation(id: id, title: (full ? "启用模型" : "安装加速包") + " · " + option.displayName,
+                confirmation = Confirmation(id: id, title: (upgrade ? interfaceText("更新加速包") : full ? "启用模型" : "安装加速包") + " · " + option.displayName,
                     detail: lines.joined(separator: "\n"), operation: .confirm(id))
             } catch { notice = error.localizedDescription }
         }
@@ -211,11 +260,27 @@ struct ModelPackageOptionsView: View {
         }
     }
 
+    private func checkUpdates() {
+        guard !sending, let manage = workspace.managePackages else { return }
+        sending = true
+        notice = nil
+        Task {
+            defer { sending = false; revision += 1 }
+            do {
+                let result = try await manage(.checkUpdates)
+                notice = result.updated == true ? interfaceText("已验证新目录。查看模型卡片，确认后才会安装。") : interfaceText("已是最新签名目录。")
+            } catch {
+                notice = interfaceText("未能获取兼容的签名目录，保留当前安装。")
+            }
+        }
+    }
+
     private func follow() async {
         guard let manage = workspace.managePackages else { return }
         do {
             var result = try await manage(.catalog)
             while !Task.isCancelled {
+                if let allowed = result.canCheckUpdates { canCheckUpdates = allowed }
                 active = result.active
                 job = result.job
                 if let weights = result.localWeights { localWeights = weights }
@@ -311,7 +376,7 @@ struct ModelPackageOptionsView: View {
     }
 
     private func chatRoute(_ item: NativeModelPackageOption) -> String? {
-        active?.modelIdsByCombination?[item.id]?.last { selectableModel($0) != nil }
+        (active?.modelIdsByCombination?[item.id] ?? active?.updates?[item.id])?.last { selectableModel($0) != nil }
     }
 
     private func packageInstalled(_ item: NativeModelPackageOption) -> Bool {
@@ -327,7 +392,18 @@ struct ModelPackageOptionsView: View {
     }
 
     @ViewBuilder private func installButton(_ item: NativeModelPackageOption) -> some View {
-        if packageInstalled(item) {
+        if active?.updates?[item.id]?.isEmpty == false {
+            Menu {
+                Button(interfaceText("从 GitHub 更新")) { preview(item, scope: "upgrade", mirror: "github") }
+                if item.dualSource == true {
+                    Button(interfaceText("从 Hugging Face 更新")) { preview(item, scope: "upgrade", mirror: "huggingface") }
+                }
+            } label: {
+                Label(interfaceText("更新加速包"), systemImage: "arrow.down.circle")
+            }
+            .fixedSize().disabled(!canManage(item))
+            .accessibilityIdentifier("espa.models.upgrade." + item.id)
+        } else if packageInstalled(item) {
             Label("加速包已安装", systemImage: "checkmark.circle.fill")
                 .foregroundStyle(.secondary)
                 .accessibilityIdentifier("espa.models.installed." + item.id)
@@ -407,7 +483,7 @@ struct ModelPackageOptionsView: View {
     }
 
     @ViewBuilder private func card(_ item: NativeModelPackageOption) -> some View {
-        let enabled = active?.combinationIds?.contains(item.id) == true
+        let enabled = active?.combinationIds?.contains(item.id) == true || active?.updates?[item.id]?.isEmpty == false
         let ready = chatRoute(item) != nil
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
@@ -430,6 +506,22 @@ struct ModelPackageOptionsView: View {
                     .foregroundStyle(.orange)
                 }
             }.font(.callout).foregroundStyle(.secondary)
+            let states = (active?.modelIdsByCombination?[item.id] ?? active?.updates?[item.id] ?? []).compactMap {
+                workspace.modelMemory["lumi-managed:" + $0]
+            }
+            if !states.isEmpty || item.weightsId == "qwen38-gsq-rco-q2-0" {
+                if !item.blockers.contains("memory") {
+                    let minimum = String(format: "%.2f GiB", Double(item.minMemoryBytes) / 1_073_741_824)
+                    Text(interfaceText("最低设备内存 \(minimum)"))
+                        .font(.callout).foregroundStyle(.secondary)
+                }
+                if let memory = states.first(where: { $0.window != nil }) ?? states.first {
+                    EngineMemoryStatus(memory: memory)
+                } else {
+                    Text(enabled ? interfaceText("当前组件暂未报告加速状态") : interfaceText("启用模型后显示引擎预算与加速状态"))
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
             weightNote(item).font(.caption).foregroundStyle(.secondary)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 12) { actions(item) }.fixedSize(horizontal: true, vertical: false)
@@ -480,6 +572,12 @@ struct ModelPackageOptionsView: View {
                 Text("将完整权重放入下方目录的独立子文件夹。选择文件夹时可一起安装加速包。")
                 Text(verbatim: "~/Library/Application Support/ESPA2-Dev/home/models/")
                     .font(.system(.caption, design: .monospaced)).textSelection(.enabled)
+            }
+            if canCheckUpdates {
+                Button(interfaceText("检查加速包更新"), systemImage: "arrow.clockwise") { checkUpdates() }
+                    .disabled(sending || job?.running == true)
+                    .help(interfaceText("从 GitHub 获取签名目录，不自动安装。"))
+                    .accessibilityIdentifier("espa.models.check-updates")
             }
             if workspace.managePackages == nil { Text("当前只能浏览模型。请检查本机模型服务。") }
             else if installed == nil && notice == nil { ProgressView("正在检查安装状态…").controlSize(.small) }

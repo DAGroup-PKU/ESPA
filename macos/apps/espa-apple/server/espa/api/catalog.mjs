@@ -18,7 +18,7 @@ export const CAPABILITIES = Object.freeze({
 
 export function catalogHandler({ nativeLaunchId, agentControl, bots, roster, catalog, macWorkbench, agentReady, browserEngine, fourSources, chatWebPolicy,
   parallelSearch, chatOperations, chat, robots, serviceAccounts, tasks, supportsSMTP, supportsAccounts, mailAccounts }) {
-  async function buildCatalog(paired) {
+  async function buildCatalog(paired, localTelemetry) {
     const { workspace, sections, roster: list } = bots();
     const models = await catalog.inventory();
     if (roster().workspaceId !== workspace.workspaceId) fail(409, "workspace_changed");
@@ -27,6 +27,7 @@ export function catalogHandler({ nativeLaunchId, agentControl, bots, roster, cat
     return { workspaceId: workspace.workspaceId, bots: list.map(b => rosterEntry(local ? { ...b, workbenchLinked: true } : b)),
       models: models.ready.map(modelCard), unavailableModels: models.unavailable.map(modelCard),
       ...(models.error && { modelCatalogError: models.error }),
+      ...(localTelemetry && !models.error && models.modelMemory && { modelMemory: models.modelMemory }),
       ...(!paired && models.runtimeAPI === 1 && { modelRuntimeAPI: 1 }),
       sections, tools: availableTools, ...CAPABILITIES, ...(!paired && { toolReceiptVersion: 1 }),
       ...(!paired && (!catalog.packages || catalog.packages.ready) && typeof catalog.download === "function" && {
@@ -37,7 +38,7 @@ export function catalogHandler({ nativeLaunchId, agentControl, bots, roster, cat
 
   return async (req, res, { path, paired, localServices }) => {
     if (path === "local-catalog" && paired) fail(403, "model_requires_mac");
-    const value = await buildCatalog(paired);
+    const value = await buildCatalog(paired, !paired && localServices && path === "local-catalog");
     if (path === "local-catalog" && localServices && catalog.packageOptions?.length &&
         (agentReady || catalog.setupOnly) && !value.modelCatalogError) {
       value.modelPackageOptions = catalog.packages?.localWeightsOnly

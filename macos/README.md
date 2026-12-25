@@ -14,5 +14,5 @@ llama.cpp 并生成框架。执行 xcodegen generate 后，用 Xcode 打开 DAPA
 在源码根目录执行 ./espa2 check 可检查本地宿主。
 
 本快照面向 macOS，移除了手机加速后端及本机签名配置。模型安装协议见
-contracts/espa-lumi/v1。LUMI Core、运行器、加速算子、模型权重及私有服务二进制
+contracts/espa-lumi/v1，兼容目录格式见 contracts/espa-lumi/v2/schema.json。LUMI Core、运行器、加速算子、模型权重及私有服务二进制
 单独提供。源码本身不包含这些实现、目录签名密钥或用户数据。

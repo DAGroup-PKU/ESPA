@@ -33,6 +33,36 @@ export function isNativeWeightFormat(format) {
   return format === "GGUF" || format === "SafeTensors";
 }
 
+// A verified local binding or an authenticated manager may report v1 memory.
+function adaptiveMemory(records, data, rejections, packages) {
+  const result = {};
+  const positive = n => Number.isSafeInteger(n) && n > 0;
+  for (const [id, info] of Object.entries(records ?? {})) {
+    if (!managedModelID.test(id) || typeof info?.runner !== "string" ||
+        !/^[a-z0-9][a-z0-9-]{0,63}$/.test(info.runner)) continue;
+    const legacy = info.memoryAPI === undefined && info.runner === "qwen38-gsqrco";
+    if (!legacy && info.memoryAPI !== 1) continue;
+    const binding = packages?.binding?.(id);
+    if (binding && (info.runner !== binding.runnerId ||
+        (info.generationId !== undefined && info.generationId !== binding.generationId) ||
+        (info.combinationId !== undefined && info.combinationId !== binding.combinationId))) continue;
+    const model = data.find(row => row?.id === id);
+    if (model ? (model.owned_by !== "LUMI" || !isNativeWeightFormat(model.weight_format) ||
+        (legacy && model.weight_format !== "GGUF") ||
+        model.context_control !== "request" || (model.runnerId && model.runnerId !== info.runner)) :
+        !["memory_limit", "memory_headroom"].includes(rejections.get(id))) continue;
+    const { minimumBytes, availableBytes, state, window, cacheBytes } = info;
+    if (!positive(minimumBytes) || !Number.isSafeInteger(availableBytes) || availableBytes < 0) continue;
+    const allocated = state === "resident" || state === "streaming";
+    if (allocated && !model) continue;
+    if (allocated ? (!positive(window) || window > (model?.runner_context_limit ?? 1_048_576) ||
+        (state === "resident" ? cacheBytes !== 0 : !positive(cacheBytes))) :
+        !["ready", "loading", "insufficient", "unknown"].includes(state)) continue;
+    result["lumi-managed:" + id] = { minimumBytes, availableBytes, state, ...(allocated && { window, cacheBytes }) };
+  }
+  return result;
+}
+
 export function createCatalog({ supportDir, fetchImpl = fetch, origin = MANAGER_ORIGIN }) {
   const inference = createInferenceClient({ origin, fetchImpl });
   const managerToken = () => readFileSync(join(supportDir, "local-model-manager/token"), "utf8").trim();
@@ -52,7 +82,7 @@ export function createCatalog({ supportDir, fetchImpl = fetch, origin = MANAGER_
         await response.body?.cancel();
         fail(response.status, [401, 403].includes(response.status) ? "model_catalog_unauthorized" : "model_catalog_offline");
       }
-      const { data, runtimeAPI, modelIssues } = (await response.json()) ?? {};
+      const { data, runtimeAPI, modelIssues, modelMemory } = (await response.json()) ?? {};
       if (!Array.isArray(data)) fail(502, "model_catalog_invalid");
       const rejections = new Map();
       if (runtimeAPI === 1 && modelIssues && typeof modelIssues === "object" && !Array.isArray(modelIssues)) {
@@ -61,7 +91,9 @@ export function createCatalog({ supportDir, fetchImpl = fetch, origin = MANAGER_
         }
       }
       if (catalog.packages && !catalog.packages.matches(data, rejections)) fail(502, "model_catalog_invalid");
-      return { data, runtimeAPI, rejections };
+      const memory = runtimeAPI === 1 && scope === "dapa-lumi-mac-chat-v1"
+        ? adaptiveMemory(modelMemory, data, rejections, catalog.packages) : {};
+      return { data, runtimeAPI, rejections, memory };
     }
     fail(401, "model_catalog_unauthorized");
   }
@@ -72,8 +104,8 @@ export function createCatalog({ supportDir, fetchImpl = fetch, origin = MANAGER_
   }
 
   async function readInventory() {
-    let data, runtimeAPI, rejections;
-    try { ({ data, runtimeAPI, rejections } = await cards()); } catch (err) {
+    let data, runtimeAPI, rejections, memory;
+    try { ({ data, runtimeAPI, rejections, memory } = await cards()); } catch (err) {
       const error = err.name === "TimeoutError" ? "model_catalog_timeout" :
         err instanceof SyntaxError ? "model_catalog_invalid" :
         ["model_catalog_invalid", "model_catalog_unauthorized"].includes(err.message) ? err.message : "model_catalog_offline";
@@ -114,7 +146,8 @@ export function createCatalog({ supportDir, fetchImpl = fetch, origin = MANAGER_
     previous = models;
     const ready = (m) => m.availability === "loaded" || m.availability === "prepared";
     return { ready: models.filter(ready), unavailable: models.filter((m) => !ready(m)),
-      ...(rejected.length && { rejected }), ...(runtimeAPI === 1 && { runtimeAPI }) };
+      ...(rejected.length && { rejected }), ...(runtimeAPI === 1 && { runtimeAPI }),
+      ...(Object.keys(memory).length && { modelMemory: memory }) };
   }
 
   async function managed(path, body, signal) {
