@@ -33,13 +33,21 @@
       "name": "ESPA-2.3.0-32-macOS-arm64.dmg"
     },
     "936736762": {
-      "downloads": 2,
+      "downloads": 4,
       "name": "ESPA-2.3.1-34-macOS-arm64.zip"
     },
     "936739906": {
-      "downloads": 2,
+      "downloads": 4,
       "name": "ESPA-2.3.1-34-macOS-arm64.dmg"
+    },
+    "939231412": {
+      "downloads": 0,
+      "name": "ESPA-2.3.1-35-macOS-arm64.zip"
+    },
+    "939285563": {
+      "downloads": 0,
+      "name": "ESPA-2.3.1-35-macOS-arm64.dmg"
     }
   },
-  "total": 243
+  "total": 247
 }
