@@ -811,7 +811,7 @@
   "已验证新目录。查看模型卡片，确认后才会安装。": "The new catalog is verified. Review the model card and confirm to install.",
   "已是最新签名目录。": "The signed catalog is up to date.",
   "未能获取兼容的签名目录，保留当前安装。": "Could not get a compatible signed catalog. Your installation is unchanged.",
-  "从 GitHub 获取签名目录，不自动安装。": "Get the signed catalog from GitHub. Installation requires your confirmation.",
+  "从所选来源获取签名目录，不自动安装。": "Get the signed catalog from the selected source. Installation requires your confirmation.",
   "引擎预算上限 · {1}%": "Engine Budget Limit · {1}%",
   "本机推理进程共用此额度。可用内存减少时，引擎会降低实际预算。": "Local inference processes share this limit. The engine reduces its budget as available memory drops.",
   "待加载 · 按本轮上下文自动分配": "Ready · Memory is allocated per request",
