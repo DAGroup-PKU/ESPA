@@ -19,7 +19,8 @@ else:
 
 MODEL = r"dapa/[a-z0-9][a-z0-9._-]{0,63}"
 CONFLICTS = {"catalog_changed", "component_missing", "package_incompatible", "source_changed",
-             "weights_mismatch", "memory_limit", "model_busy"}
+             "weights_mismatch", "memory_limit", "memory_headroom", "model_busy"}
+REGISTER_ERRORS = {"source_invalid", "source_changed", "memory_limit", "memory_headroom", "weights_mismatch"}
 
 
 def identifier():
@@ -123,25 +124,34 @@ class Service:
         runtime = info.get("runtime") or {}
         return not info.get("currentJob") and runtime.get("phase") == "idle" and runtime.get("waiting") == 0
 
-    def register(self, source, request, cancel, progress=None):
+    def register(self, source, request, cancel, progress=None, *, recover=None):
         payload = {"path": str(source), "requestId": request}
         response = self.call("/v1/lumi/sources/import", payload, 202)
         job = response["job"]
+        check(isinstance(job, dict))
         key = job["id"]
-        check(re.fullmatch("[a-f0-9]{24}", key))
+        check(isinstance(key, str) and re.fullmatch("[a-f0-9]{24}", key))
         deadline = time.monotonic() + 3600
         while True:
             cancel()
-            check(job["id"] == key)
+            check(isinstance(job, dict) and job.get("id") == key)
             done, total = job.get("completed"), job.get("total")
             if progress and type(done) is int and type(total) is int and 0 <= done <= total < 2**53 and total:
                 progress(done, total)
-            if job["status"] == "ready":
-                check(re.fullmatch(MODEL, job["model"]))
-                return job["model"]
-            if job["status"] == "failed" and job.get("code") in ("source_invalid", "source_changed", "memory_limit"):
-                raise Rejected(job["code"])
-            check(job["status"] in ("queued", "importing", "downloading", "verifying"), "weights_mismatch")
+            status = job.get("status")
+            if status == "ready":
+                model = job.get("model")
+                check(isinstance(model, str) and re.fullmatch(MODEL, model))
+                return model
+            if status == "failed":
+                code = job.get("code")
+                if code in REGISTER_ERRORS:
+                    raise Rejected(code)
+                candidate = job.get("model")
+                if code is None and recover and isinstance(candidate, str) and re.fullmatch(MODEL, candidate):
+                    return recover(candidate)
+                raise Rejected("runtime_unavailable", 503)
+            check(status in ("queued", "importing", "downloading", "verifying"), "runtime_unavailable", 503)
             check(time.monotonic() < deadline, "runtime_unavailable")
             time.sleep(.3)
             job = self.call("/v1/lumi/jobs/" + key)["job"]

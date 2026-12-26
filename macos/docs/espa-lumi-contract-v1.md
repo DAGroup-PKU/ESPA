@@ -123,7 +123,7 @@ ESPA 安装预览可在 `combinationId`、`scope`、`source` 同级指定 `mirro
 | 409 `catalog_changed` | 本地快照缺失、版本或摘要不符。重新预览并确认 |
 | 409 `component_missing`、`package_incompatible` | 缺组件时可修复。有组件但依赖、入口、平台或接口版本不兼容时拒绝切换 |
 | 409 `source_changed`、`weights_mismatch` | 已登记文件失效或发生变化时重新选取。文件有效但与指定版本不符时更换组合 |
-| 409 `memory_limit`、`model_busy` | 说明预算或等待空闲。不得强停正在推理的模型 |
+| 409 `memory_limit`、`memory_headroom`、`model_busy` | 说明预算、当前可用内存不足或等待空闲。不得强停正在推理的模型 |
 | 503 `runtime_unavailable`、断线或超时 | 显示不可用，保留上次绑定。只读操作可重试，写操作依据原请求 ID 查重后恢复 |
 
 新增探测错误以 `{code}` 表达，409 另含 `compatible:false`。其他旧操作保留原错误体。探测返回的 ID 或摘要不符时，宿主按协议错误处理，不提交、不透传底层错误文本。大文件完整性检查在下载、登记或复核作业中完成，探测读取已核验记录并复查文件身份。发现文件变化时要求重新校验，不能在短超时请求中同步重读整套权重。
@@ -142,6 +142,8 @@ ESPA 统一选择本轮窗口，取全局或会话目标、当前可用容量和
 LUMI 不对 ESPA 下发的窗口取整、降档或替换。超过模型或已校验的组件容量返回 413 `context_limit`。请求出队时重读内存，不能容纳指定窗口时返回 503 `memory_headroom`。宿主下次请求时可根据更新的目录重新计算。权重未声明长度且组件也没有已知静态限制时，省略 `runner_context_limit`，仍需通过内存准入。声明损坏不能按缺失处理。
 
 管理器在启动或复用前复核预算。余量不足或此时无法容纳已核准窗口，返回 503 `memory_headroom`。已有工作进程的物理占用仅在可复用或可释放时计回一次。请求型工作进程按已核验的模型声明和启动预算再次计算容量，收紧单轮窗口无需重载，恢复较大窗口时仅在原进程容量不足时重载。目录数值是估算，不能代替压力测试或承诺长文本质量。
+
+> **macOS 内存调度约束（LUMI Core 后续版本对齐要求）**：macOS 不存在 iOS 式的单进程 Jetsam 硬墙，未施压前的 `vm_stat`（`free + inactive + speculative`）不含系统可在分配时按需回收的压缩页与文件缓存。因此 macOS 侧硬上限应锚定 `min(用户预算 target, MTLDevice.recommendedMaxWorkingSetSize)`；瞬时 `headroom` 偏低时应采用软降档（收紧专家缓存或默认窗口）并交由 macOS VM 回收后台页，仅在真实超出预算/显存工作集或实际分配失败时返回 `memory_headroom`，而不应仅凭未施压前的静态 `vm_stat` 余量在 `packages/probe` 阶段直接拒绝启用。
 
 ## 5. 一致性检查与放行
 

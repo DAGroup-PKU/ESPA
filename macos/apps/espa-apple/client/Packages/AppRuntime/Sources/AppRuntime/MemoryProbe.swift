@@ -50,6 +50,14 @@ public struct EngineMemoryReading: Decodable {
     public let reserve: UInt64
     public let time: Double
 
+    public init(total: UInt64, used: UInt64, headroom: UInt64, reserve: UInt64, time: Double) {
+        self.total = total
+        self.used = used
+        self.headroom = headroom
+        self.reserve = reserve
+        self.time = time
+    }
+
     public func target(_ percent: Int) -> UInt64 {
         total * UInt64(min(80, max(25, percent))) / 100
     }
@@ -61,6 +69,17 @@ public struct EngineMemoryReading: Decodable {
     public func remaining(_ percent: Int) -> UInt64 {
         let limit = effective(percent)
         return limit > used ? limit - used : 0
+    }
+
+    /// Remaining room under the configured physical-RAM target, ignoring passive OS headroom.
+    /// Used on macOS so the VM can reclaim compressed and file-backed pages on demand.
+    public func targetRemaining(_ percent: Int) -> UInt64 {
+        let limit = target(percent)
+        return limit > used ? limit - used : 0
+    }
+
+    public func allocationRoom(percent: Int, enforceHeadroom: Bool) -> UInt64 {
+        enforceHeadroom ? remaining(percent) : targetRemaining(percent)
     }
 
     /// True only when active execution is genuinely unsafe (imminent OS Jetsam pressure or
@@ -120,23 +139,31 @@ extension MemoryProbe {
             reserve: 1 << 29, time: Date().timeIntervalSince1970)
         #endif
     }
-    /// New allocations must fit both the physical-RAM target and the OS headroom.
+    #if os(macOS)
+    /// macOS has no per-process Jetsam ceiling; passive `vm_stat` headroom excludes
+    /// compressed and file-backed pages that macOS reclaims only when memory is allocated.
+    static let enforcesHeadroomGate = false
+    #else
+    /// iOS/visionOS enforce a hard per-process Jetsam ceiling via `os_proc_available_memory()`.
+    static let enforcesHeadroomGate = true
+    #endif
+
+    /// New allocations fit the user's configured target; platforms with a hard per-process
+    /// Jetsam ceiling also bound allocations by live OS headroom.
     public static func allocationRoom(percent: Int = enginePercent) -> UInt64 {
-        engineReading()?.remaining(percent) ?? 0
+        engineReading()?.allocationRoom(percent: percent, enforceHeadroom: enforcesHeadroomGate) ?? 0
     }
 
-    /// True when the running engine has breached safe runtime memory bounds (imminent Jetsam or
-    /// materially over the configured budget). Safe to call while a model holds its planned cache.
+    /// True when the running engine has breached safe runtime memory bounds (imminent Jetsam on
+    /// iOS/visionOS, or materially over the configured budget). Safe to call while a model holds
+    /// its planned cache.
     public static func isOverBudget(percent: Int = enginePercent) -> Bool {
         #if targetEnvironment(simulator)
         return false
         #else
         guard let row = engineReading() else { return false }
-        #if os(macOS)
-        return row.isCriticallyOver(percent, graceBytes: 256 << 20, criticalHeadroom: min(row.reserve, 512 << 20))
-        #else
-        return row.isCriticallyOver(percent, graceBytes: 256 << 20, criticalHeadroom: 256 << 20)
-        #endif
+        return row.isCriticallyOver(percent, graceBytes: 256 << 20,
+                                    criticalHeadroom: enforcesHeadroomGate ? 256 << 20 : 0)
         #endif
     }
 

@@ -697,20 +697,43 @@ class Packages:
             stopped = True
             self.verify_parts(parts, self.check_cancel)
             self.launch(record, "prepare", parts)
+            probed = set()
             if not rollback:
                 source = plan["source"]
-                for path, stamp in plan.get("verifiedFiles", ()):
-                    check(assets.stamp(path) == stamp, "source_changed")
+                def verify_stamps():
+                    for path, stamp in plan.get("verifiedFiles", ()):
+                        check(assets.stamp(path) == stamp, "source_changed")
+                verify_stamps()
                 def registering(done, total):
                     with self.lock:
                         job.update(registeredBytes=done, registerTotalBytes=total)
+                def recover_registered(model_id):
+                    # lumi-core 1.1.0 can fail an import retry for an already-registered
+                    # source before returning ready. Only reuse model_id if the manager's
+                    # own probe confirms the exact binding and verified files on disk.
+                    self.check_cancel()
+                    verify_stamps()
+                    binding = dict(plan["ref"], modelId=model_id)
+                    combo, selected, _ = self.lookup(binding)
+                    try:
+                        self.service.probe(candidate, binding, combo, [installed(c) for c in selected])
+                    except Rejected as exc:
+                        if exc.code in ("memory_headroom", "memory_limit", "unauthorized"):
+                            raise
+                        raise Rejected("runtime_unavailable", 503) from None
+                    verify_stamps()
+                    probed.add(model_id)
+                    return model_id
                 models = plan.get("upgrade") or [source.get("modelId") or self.service.register(
-                    plan["folder"], job["jobId"], self.check_cancel, progress=registering)]
+                    plan["folder"], job["jobId"], self.check_cancel, progress=registering,
+                    recover=recover_registered)]
                 bindings = [b for b in record["bindings"] if b["modelId"] not in models]
                 bindings.extend(dict(plan["ref"], modelId=model) for model in models)
                 record["bindings"] = bindings
             self.phase(job, "probing", modelId=record["bindings"][-1]["modelId"])
             for binding in record["bindings"]:
+                if binding["modelId"] in probed:
+                    continue
                 self.check_cancel()
                 combo, selected, _ = self.lookup(binding)
                 self.service.probe(candidate, binding, combo, [installed(c) for c in selected])

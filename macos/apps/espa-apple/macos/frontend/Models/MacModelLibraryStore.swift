@@ -10,7 +10,7 @@ enum MacModelRecovery: Equatable {
 
     init(code: String?) {
         switch code?.uppercased() {
-        case "MEMORY_LIMIT": self = .budget
+        case "MEMORY_LIMIT", "MEMORY_HEADROOM": self = .budget
         case "SOURCE_CHANGED": self = .relocate
         case "RUNTIME_NOT_INSTALLED": self = .component
         case "RUNTIME_INCOMPATIBLE": self = .compatibility
