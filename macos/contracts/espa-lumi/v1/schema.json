@@ -122,7 +122,7 @@
       "type":"object","required":["compatible","code"],
       "properties":{
         "compatible":{"const":false},
-        "code":{"enum":["component_missing","weights_mismatch","package_incompatible","catalog_changed","source_changed","memory_limit","model_busy"]}
+        "code":{"enum":["component_missing","weights_mismatch","package_incompatible","catalog_changed","source_changed","memory_limit","memory_headroom","model_busy"]}
       }
     },
     "boundModel": {

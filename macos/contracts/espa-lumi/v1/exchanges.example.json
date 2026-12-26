@@ -179,6 +179,14 @@
       }
     },
     {
+      "condition": "lowHeadroom",
+      "status": 409,
+      "body": {
+        "compatible": false,
+        "code": "memory_headroom"
+      }
+    },
+    {
       "condition": "busy",
       "status": 409,
       "body": {

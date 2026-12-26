@@ -320,6 +320,7 @@ struct ModelPackageOptionsView: View {
             case "interrupted": return "任务中断，重新预览可续传。"
             case "digest_mismatch", "signature_invalid": return "文件或签名未通过校验，未切换。"
             case "memory_limit": return "当前内存预算不足，未切换。"
+            case "memory_headroom": return "当前可用内存不足，请关闭部分应用释放内存后重试，未切换。"
             case "source_invalid": return "引擎无法登记这组权重。请检查模型格式和分片索引，原配置已保留。"
             case "core_conflict": return "该核心不支持当前所有模型，请选择兼容的版本。"
             case "weights_mismatch", "source_changed": return "权重与目录不符或文件已变化，未切换。"
