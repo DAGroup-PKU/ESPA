@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="860" height="304" viewBox="0 0 860 304" role="img" aria-labelledby="title desc">
-<title id="title">ESPA · GitHub installer downloads · 255 total</title>
-<desc id="desc">60 on 2026-12-18 14:41 to 255 on 2026-12-26 04:39 (UTC+8).</desc>
+<title id="title">ESPA · GitHub installer downloads · 258 total</title>
+<desc id="desc">60 on 2026-12-18 14:41 to 258 on 2026-12-26 15:25 (UTC+8).</desc>
 <style>
 svg { font-family:system-ui,sans-serif; font-variant-numeric:tabular-nums }
 text { fill:#182839; font-size:15px }
@@ -21,7 +21,7 @@ text { fill:#182839; font-size:15px }
 <rect class="panel" x="1" y="1" width="858" height="302" rx="14"/>
 <text x="25" y="38" style="font-size:22px;font-weight:650">GitHub installer downloads</text>
 <text x="25" y="64" class="note">ESPA · Cumulative total · 26 Dec 2026 · UTC+8</text>
-<text x="832" y="56" text-anchor="end" style="font-size:38px;font-weight:650">255</text>
+<text x="832" y="56" text-anchor="end" style="font-size:38px;font-weight:650">258</text>
 <path class="grid" d="M66 245.0H823"/>
 <text x="53" y="250.0" text-anchor="end" class="note">0</text>
 <path class="grid" d="M66 219.3H823"/>
@@ -36,9 +36,9 @@ text { fill:#182839; font-size:15px }
 <text x="53" y="121.7" text-anchor="end" class="note">250</text>
 <path class="grid" d="M66 91.0H823"/>
 <text x="53" y="96.0" text-anchor="end" class="note">300</text>
-<polyline class="line" points="66.0,214.2 69.9,211.6 101.1,206.0 120.7,191.6 137.0,188.0 160.8,184.4 190.1,176.2 211.6,171.1 227.4,168.0 265.3,166.5 294.3,163.9 315.3,162.4 347.4,161.3 376.1,159.3 417.6,159.3 444.3,158.8 475.7,156.7 508.1,148.0 548.2,147.5 580.8,146.4 612.1,145.9 630.8,142.3 634.1,140.8 676.1,137.2 679.7,125.9 685.9,123.3 716.1,123.3 735.4,121.3 763.9,120.3 770.1,118.2 799.1,115.6 823.0,114.1" fill="none" stroke-width="3.5" stroke-linejoin="round"/>
+<polyline class="line" points="66.0,214.2 69.7,211.6 99.1,206.0 117.7,191.6 133.0,188.0 155.5,184.4 183.1,176.2 203.5,171.1 218.4,168.0 254.2,166.5 281.5,163.9 301.3,162.4 331.7,161.3 358.7,159.3 398.0,159.3 423.1,158.8 452.8,156.7 483.4,148.0 521.2,147.5 552.0,146.4 581.6,145.9 599.2,142.3 602.3,140.8 642.0,137.2 645.4,125.9 651.2,123.3 679.7,123.3 698.0,121.3 724.9,120.3 730.7,118.2 758.1,115.6 780.7,114.1 823.0,112.6" fill="none" stroke-width="3.5" stroke-linejoin="round"/>
 <circle class="dot" cx="66.0" cy="214.2" r="5"/>
-<circle class="dot" cx="823.0" cy="114.1" r="5"/>
+<circle class="dot" cx="823.0" cy="112.6" r="5"/>
 <text x="66.0" y="279" text-anchor="start" class="note">18 Dec 2026</text>
 <text x="255.2" y="279" text-anchor="middle" class="note">20 Dec 2026</text>
 <text x="444.5" y="279" text-anchor="middle" class="note">22 Dec 2026</text>
