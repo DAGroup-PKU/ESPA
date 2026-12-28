@@ -85,6 +85,8 @@ Click the preview to watch the 80-second demo. [More use cases on the project pa
 
 **RTX Spark (Windows ARM64)** users can download the [standalone ESPA package](#downloads). The archive includes the workspace, launcher, and native LUMI engine.
 
+**Already have ESPA on your iPhone?** [Import weights and start a local chat](docs/iphone-quick-start.md) · [iPhone 中文快速上手](docs/iphone-quick-start.zh-CN.md)
+
 The [iPhone source snapshot](#start-iphone) is incomplete. For desktop installation, use the package for your platform below.
 
 <details name="quick-start-platform" open>
@@ -162,6 +164,10 @@ Use the model picker to select a local FTW checkpoint. Tested text models includ
 <summary><strong>iPhone</strong></summary>
 
 <a id="start-iphone"></a>
+
+**Installed iPhone app** · [English quick start](docs/iphone-quick-start.md) · [中文快速上手](docs/iphone-quick-start.zh-CN.md)
+
+For the build 93 local interface, [download the matching GGUF](docs/iphone-quick-start.md#download) or [reuse a file](docs/iphone-quick-start.md#reuse), then [import it](docs/iphone-quick-start.md#import) and [select it in chat](docs/iphone-quick-start.md#chat).
 
 This checkout contains [Apple client code](apps/espa-apple/client) and [iPhone model notes](apps/iphone/docs/MiniCPM-LES.md). It cannot build the iPhone app on its own. The [XcodeGen project](apps/espa-apple/client/project.yml) references four missing local packages (`LLMCore`, `LLMEngineMLX`, `LLMEngineLlama`, and `LLMEngineApple`) and a missing build script, `embed-qwen36-ftw.sh`.
 
