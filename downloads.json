@@ -13,7 +13,7 @@
       "name": "LUMI-0.4.10-r2-rtx-spark-windows-arm64.tar.gz"
     },
     "895558221": {
-      "downloads": 52,
+      "downloads": 53,
       "name": "OpenESPA-preview-0.4.10.3-macos-arm64-offline.dmg"
     },
     "930657690": {
@@ -45,9 +45,9 @@
       "name": "ESPA-2.3.1-35-macOS-arm64.zip"
     },
     "939285563": {
-      "downloads": 17,
+      "downloads": 19,
       "name": "ESPA-2.3.1-35-macOS-arm64.dmg"
     }
   },
-  "total": 399
+  "total": 402
 }
