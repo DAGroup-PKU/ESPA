@@ -11,7 +11,6 @@ from pathlib import Path
 import plistlib
 import re
 import secrets
-import shutil
 import socket
 import sqlite3
 import subprocess
