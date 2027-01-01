@@ -7,7 +7,6 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 import shutil
-import sys
 import tempfile
 import time
 import urllib.error
